@@ -11,10 +11,6 @@ import ru.renat.doomedbgfix.config.BGConfig;
 import java.util.Arrays;
 import java.util.List;
 
-/**
- * Фикс: в оригинале makeInert() обнуляет tourniquet, и жгут исчезает навсегда.
- * Возвращаем его с тем же износом, что и при ручном снятии (TreatmentService.removeTourniquet).
- */
 public final class TourniquetFix {
     private static final BodyPart[] HEAD_CHAIN = {
             BodyPart.NECK, BodyPart.HEAD, BodyPart.EYE_LEFT, BodyPart.EYE_RIGHT

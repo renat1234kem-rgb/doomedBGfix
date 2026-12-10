@@ -9,7 +9,6 @@ import net.mattlives.doomedmatu.config.DoomedConfig;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 
-/** Прослойка над API Doomed: всё version-sensitive живёт здесь. */
 public final class CutBridge {
     private CutBridge() {}
 
@@ -19,12 +18,10 @@ public final class CutBridge {
 
     public static boolean saw(DismemberService.CutTool tool) { return tool == DismemberService.CutTool.SAW; }
 
-    /** Совпадает с ванильными CutTool.painAndTrauma / stumpMuscle / extraContamination. */
     public static float toolPain(DismemberService.CutTool tool) { return saw(tool) ? 1.0f : 1.9f; }
     public static float toolBleed(DismemberService.CutTool tool) { return saw(tool) ? 1.0f : 1.35f; }
     public static float toolContamination(DismemberService.CutTool tool) { return saw(tool) ? 0.0f : 55.0f; }
 
-    /** Тот же порог срастания, что использует LimbHandler. */
     public static int requiredBoneTicks(DoomedData data, LimbData limb) {
         int base = limb.isSplinted() ? 1500 : 36000;
         float mult = (float) DoomedConfig.boneMendRateMultiplier() * PhysiologyFactors.boneRepair(data);

@@ -40,8 +40,6 @@ repositories {
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
-    // Все jar из libs/ подключаются автоматически (doomedmatu, doomedguns, ...).
-    // Имя файла должно быть name-version.jar. fg.deobf перемапит SRG -> official.
     def libDir = file('libs')
     if (libDir.isDirectory()) {
         libDir.listFiles().findAll { it.name.endsWith('.jar') }.each { File f ->

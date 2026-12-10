@@ -2,7 +2,6 @@ package ru.renat.doomedbgfix.cut;
 
 import net.minecraft.nbt.CompoundTag;
 
-/** Персистентное состояние реза одной конечности. */
 public final class LimbCut {
 
     private float depth;
@@ -20,10 +19,8 @@ public final class LimbCut {
     public boolean inBone()     { return depth >= CutLayer.BONE.start; }
     public float boneProgress() { return CutMath.boneProgress(depth); }
 
-    /** Кость пропилена насквозь - обратно она уже не отрастает. */
     public boolean boneThrough() { return boneThrough; }
 
-    /** Ниже этого предела прогресс откатиться не может. */
     private float floor() { return boneThrough ? CutLayer.BONE.end : 0f; }
 
     public void setDepth(float d, long tick) {
@@ -44,7 +41,6 @@ public final class LimbCut {
         lastMuscle = muscleNow;
     }
 
-    /** Откат только внутри костного слоя и только пока кость не пропилена насквозь. */
     public void syncBone(float boneProgress) {
         if (boneThrough) return;
         float target = CutLayer.BONE.start + CutLayer.clamp01(boneProgress) * CutLayer.BONE.span();

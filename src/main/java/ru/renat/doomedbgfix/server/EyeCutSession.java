@@ -9,7 +9,7 @@ public final class EyeCutSession {
     public final long token;
     public final UUID operator;
     public final UUID patient;
-    /** Id сущности пациента для клиента, -1 если оператор оперирует себя. */
+
     public final int patientId;
     public final boolean self;
     public final BodyPart part;

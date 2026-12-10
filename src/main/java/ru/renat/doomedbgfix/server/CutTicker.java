@@ -3,28 +3,38 @@ package ru.renat.doomedbgfix.server;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
-import ru.renat.doomedbgfix.bag.BagSweeper;
+import ru.renat.doomedbgfix.bag.BagVolume;
 import ru.renat.doomedbgfix.bandage.BandageRework;
+
+import java.util.UUID;
 
 public final class CutTicker {
 
     @SubscribeEvent
     public void onPlayerTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) return;
-        if (event.player instanceof ServerPlayer sp) {
-            CutSessions.tick(sp);
-            EyeCutSessions.tick(sp);
-            PhantomNerf.tick(sp, CutBridge.data(sp));
-            AmputationAftercare.tick(sp, CutBridge.data(sp));
-            BandageRework.tick(sp, CutBridge.data(sp));
-            BagSweeper.tick(sp);
-        }
+        if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer sp)) return;
+        CutSessions.tick(sp);
+        EyeCutSessions.tick(sp);
+        PhantomNerf.tick(sp, CutBridge.data(sp));
+        AmputationAftercare.tick(sp, CutBridge.data(sp));
+        BandageRework.tick(sp, CutBridge.data(sp));
+        BagVolume.sweep(sp);
     }
 
     @SubscribeEvent
     public void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        CutSessions.forget(event.getEntity().getUUID());
-        EyeCutSessions.forget(event.getEntity().getUUID());
+        UUID id = event.getEntity().getUUID();
+        CutSessions.forget(id);
+        EyeCutSessions.forget(id);
+        BandageRework.forget(id);
+    }
+
+    @SubscribeEvent
+    public void onServerStopping(ServerStoppingEvent event) {
+        CutSessions.clear();
+        EyeCutSessions.clear();
+        BandageRework.clear();
     }
 }

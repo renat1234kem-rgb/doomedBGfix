@@ -16,11 +16,6 @@ import ru.renat.doomedbgfix.server.EyeCutSessions;
 import ru.renat.doomedbgfix.server.CutSessions;
 import ru.renat.doomedbgfix.server.TourniquetFix;
 
-/**
- * Единственный миксин аддона. Цели - классы Doomed (не обфусцированы), remap = false.
- * 1) перехват открытия мини-игры ампутации (self + coop);
- * 2) возврат жгута перед тем, как makeInert() его обнулит.
- */
 @Mixin(value = DismemberService.class, remap = false)
 public abstract class DismemberServiceMixin {
 
@@ -36,7 +31,7 @@ public abstract class DismemberServiceMixin {
     private static void bg$openCoop(ServerPlayer healer, ServerPlayer patient, BodyPart part,
                                     DismemberService.CutTool authorizedTool, boolean implied,
                                     CallbackInfoReturnable<Boolean> cir) {
-        // Глаза не входят в DISTAL, но согласие на их удаление Doomed тоже завершает через этот метод.
+
         if (EyeFunctionService.isEye(part)) {
             cir.setReturnValue(EyeCutSessions.openCoop(healer, patient, part, EyeCutModel.MODE_CUT, false));
             return;

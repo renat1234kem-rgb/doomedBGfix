@@ -20,13 +20,7 @@ import ru.renat.doomedbgfix.net.LimbView;
 import ru.renat.doomedbgfix.net.S2CCutStatePacket;
 import ru.renat.doomedbgfix.net.S2COpenCutPacket;
 
-import java.util.Locale;
 
-/**
- * Новая ампутация: геометрия и темп близки к оригиналу, но слои видны,
- * кровь идёт с первого движения, прогресс не сбрасывается,
- * кость ломается пропорционально пропилу.
- */
 public final class CutScreen extends DoomedScreen {
 
     private static final float CX = 640f;
@@ -142,8 +136,6 @@ public final class CutScreen extends DoomedScreen {
     public void accept(S2CCutStatePacket state) {
         if (state.token() != token || state.part() != part.ordinal() || state.patientId() != patientId) return;
 
-        // ФИКС: отделение проверяем ПЕРВЫМ. Сервер шлёт valid=false при severed,
-        // раньше мы выходили на проверке valid и до автозакрытия не доходили.
         if (state.severed()) {
             severed = true;
             holding = false;
@@ -166,8 +158,6 @@ public final class CutScreen extends DoomedScreen {
             return;
         }
 
-        // ФИКС: звук только когда рез реально углубился и прошёл кулдаун.
-        // Idle-синки раз в секунду больше не пищат пилой вечно.
         boolean progressed = depth > before + 1.0E-4f;
         long now = System.currentTimeMillis();
         int cooldown = BGConfig.sawSoundCooldownMs();
@@ -178,7 +168,6 @@ public final class CutScreen extends DoomedScreen {
         }
     }
 
-    /** Полное отделение — закрываем экран сами, без ручного ESC. */
     private void closeNow() {
         CutClient.clear(this);
         if (this.minecraft != null) {
@@ -250,8 +239,7 @@ public final class CutScreen extends DoomedScreen {
                 layer == CutLayer.BONE ? 0xFFE0C060 : 0xFFDDDDDD);
 
         if (view != null) {
-            String blood = String.format(Locale.ROOT, "bleed %.2f L/min   blood %.2f L   pain %d",
-                    view.bleedRate(), view.blood(), Math.round(view.pain()));
+            String blood = CutClient.vitals(view);
             gg.drawCenteredString(this.font, blood, (int) CX, (int) (CY + R + 44), 0xFFE08080);
             String tq;
             int tqColor;

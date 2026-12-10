@@ -10,11 +10,10 @@ public final class BagTooltip {
 
     @SubscribeEvent
     public void onTooltip(ItemTooltipEvent event) {
-        if (!BGConfig.bagPartialUse()) return;
-        if (!BagVolume.isBag(event.getItemStack())) return;
-        int ml = BagVolume.realMl(event.getItemStack());
+        if (!BGConfig.bagPartialUse() || !BagVolume.isBag(event.getItemStack())) return;
         int cap = BagVolume.capacityMl(event.getItemStack());
-        event.getToolTip().add(Component.literal(ml + " / " + cap + " ml")
+        int ml = BagVolume.mlFor(cap, BagVolume.get(event.getItemStack()));
+        event.getToolTip().add(Component.translatable("doomedbgfix.bag.volume", ml, cap)
                 .withStyle(ml > 0 ? ChatFormatting.GRAY : ChatFormatting.DARK_GRAY));
     }
 }

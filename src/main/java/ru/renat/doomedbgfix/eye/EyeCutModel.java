@@ -2,19 +2,6 @@ package ru.renat.doomedbgfix.eye;
 
 import java.util.Arrays;
 
-/**
- * Общая для клиента и сервера модель мини-игры глаза (удаление и установка). Без классов Minecraft.
- *
- * 13 сегментов, у каждого прогресс 0..1:
- *   0..7   - ободок глаза (конъюнктива): 8 дуг, их нужно пройти по кругу;
- *   8..11  - четыре глазодвигательные мышцы (водить поперёк);
- *   12     - зрительный нерв.
- *
- * Порядок этапов зависит от режима:
- *   MODE_CUT     - ободок, мышцы, нерв (вырезаем снаружи внутрь);
- *   MODE_INSTALL - нерв, мышцы, ободок (устанавливаем изнутри наружу).
- * Этап недоступен, пока не закончен предыдущий.
- */
 public final class EyeCutModel {
     private EyeCutModel() {}
 
@@ -30,7 +17,6 @@ public final class EyeCutModel {
     public static final int MUSCLES = 4;
     public static final int SEGMENTS = RIM + MUSCLES + 1;
 
-    /** Сколько единиц здоровья мышц глаза съедает полностью выполненная операция (мышцы не падают ниже 10). */
     public static final float MUSCLE_DAMAGE_K = 90f;
 
     private static final int[] GROUP_FIRST = {0, RIM, RIM + MUSCLES};
@@ -39,7 +25,7 @@ public final class EyeCutModel {
             {GROUP_RIM, GROUP_MUSCLE, GROUP_NERVE},
             {GROUP_NERVE, GROUP_MUSCLE, GROUP_RIM}
     };
-    /** Вес этапа по порядку прохождения (одинаков для обоих режимов). Сумма = 1. */
+
     private static final float[] WEIGHT = {0.30f, 0.40f, 0.30f};
 
     public static int normMode(int mode) {
@@ -53,12 +39,10 @@ public final class EyeCutModel {
         return GROUP_NERVE;
     }
 
-    /** Какая группа сегментов обрабатывается на этапе stage в режиме mode. */
     public static int groupAt(int mode, int stage) {
         return ORDER[normMode(mode)][stage];
     }
 
-    /** Номер этапа, на котором работает сегмент index, или -1. */
     public static int stageOf(int mode, int index) {
         int group = groupOf(index);
         if (group < 0) return -1;
@@ -80,7 +64,6 @@ public final class EyeCutModel {
         return true;
     }
 
-    /** Первый незавершённый этап; STAGES, если всё готово. */
     public static int currentStage(float[] seg, int mode) {
         for (int s = 0; s < STAGES; s++) {
             if (!stageDone(seg, mode, s)) return s;
@@ -102,7 +85,6 @@ public final class EyeCutModel {
         return clamp01(t);
     }
 
-    /** Раскладывает общий прогресс total по этапам и сегментам по порядку (обратная операция к total). */
     public static void fromTotal(float total, int mode, float[] out) {
         Arrays.fill(out, 0f);
         float remaining = clamp01(total);
@@ -117,12 +99,10 @@ public final class EyeCutModel {
         }
     }
 
-    /** Общий прогресс, который соответствует текущему здоровью мышц глаза (источник истины для сохранения прогресса). */
     public static float impliedFromMuscle(float muscleHealth) {
         return clamp01((100f - muscleHealth) / MUSCLE_DAMAGE_K);
     }
 
-    /** Здоровье мышц, которое соответствует общему прогрессу. */
     public static float muscleForTotal(float total) {
         return 100f - MUSCLE_DAMAGE_K * clamp01(total);
     }

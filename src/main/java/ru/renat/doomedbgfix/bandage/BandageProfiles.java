@@ -1,52 +1,34 @@
 package ru.renat.doomedbgfix.bandage;
 
-import ru.renat.doomedbgfix.DoomedBGFix;
+import net.mattlives.doomedmatu.body.DressingVisual;
 import ru.renat.doomedbgfix.config.BGConfig;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
-
-/**
- * Quality ("strength") of a dressing, keyed by registry path of the item.
- * Multiplies both the bleed-stop speed and the total capacity of the dressing.
- * Unknown items fall back to bandageQualityDefault and are logged once,
- * so their id can be added to bandageProfiles in the config.
- */
 public final class BandageProfiles {
-
-    private static final Map<String, Float> CACHE = new HashMap<>();
-    private static final Set<String> WARNED = ConcurrentHashMap.newKeySet();
 
     private BandageProfiles() {}
 
     public static float quality(String path) {
-        if (path == null || path.isEmpty()) {
-            return BGConfig.bandageQualityDefault();
-        }
-        Float cached = CACHE.get(path);
-        if (cached != null) return cached;
-
-        float q = BGConfig.bandageQualityDefault();
-        boolean known = false;
+        if (path == null || path.isEmpty()) return BGConfig.bandageQualityDefault();
         for (String entry : BGConfig.bandageProfiles()) {
             int i = entry.indexOf('=');
-            if (i <= 0) continue;
-            if (!entry.substring(0, i).trim().equalsIgnoreCase(path)) continue;
+            if (i <= 0 || !entry.substring(0, i).trim().equalsIgnoreCase(path)) continue;
             try {
-                q = Float.parseFloat(entry.substring(i + 1).trim());
-                known = true;
+                return Float.parseFloat(entry.substring(i + 1).trim());
             } catch (NumberFormatException ignored) {
+                break;
             }
-            break;
         }
+        return BGConfig.bandageQualityDefault();
+    }
 
-        CACHE.put(path, q);
-        if (!known && WARNED.add(path)) {
-            DoomedBGFix.LOGGER.info("[doomedbgfix] unprofiled bandage item 'doomedmatu:{}' -> quality {}. "
-                    + "Add '{}=<value>' to bandageProfiles in doomedbgfix-common.toml to tune it.", path, q, path);
-        }
-        return q;
+    public static float quality(DressingVisual visual) {
+        return quality(switch (visual) {
+            case ADHESIVE -> "adhesivebandage";
+            case IMPROVISED -> "rippeddressing";
+            case MEDICATED -> "analgesicgauze";
+            case OCCLUSIVE -> "plasticbandage";
+            case ALGINATE -> "alginate";
+            default -> "bandage";
+        });
     }
 }

@@ -71,7 +71,6 @@ public final class CutSessions {
         LimbCut cut = CutCapability.cut(patient, part);
         LimbData limb = pd.getLimb(part);
 
-        // Уже разорванная конечность начинает мини-игру «покоцанной».
         float free = CutMath.freeDepth(limb.getSkinHealth(), limb.getMuscleHealth());
         if (cut.depth() < free) cut.setDepth(free, now);
 
@@ -100,7 +99,6 @@ public final class CutSessions {
         LimbCut cut = CutCapability.cut(patient, part);
         LimbData limb = pd.getLimb(part);
 
-        // Ванильный темп: не больше 0.08 работы за 5 тиков.
         float rateCap = CutMath.WORK_PER_STROKE * (float) delta / 5f;
         float clamped = Mth.clamp(work, 0f, Math.min(BGConfig.maxWorkPerPacket(), rateCap));
         float effort = od == null || !od.isActive() ? 1f : CutMath.effort(od.getConsciousness(), od.getPain());
@@ -116,7 +114,7 @@ public final class CutSessions {
 
         if (after > before) {
             CutWounds.apply(pd, part, cut, CutBridge.toolBleed(session.tool), CutBridge.toolContamination(session.tool));
-            float pain = CutMath.pain(after, applied, CutBridge.toolPain(session.tool)) * BGConfig.painScale();
+            float pain = CutMath.pain(after, applied, CutBridge.toolPain(session.tool), BGConfig.softTissuePainScale()) * BGConfig.painScale();
             pain *= 1.0f - CutBridge.analgesia(pd);
             limb.setPain(limb.getPain() + pain);
             CutBone.onCut(pd, part, cut);
@@ -138,9 +136,9 @@ public final class CutSessions {
         BodyPart part = session.part;
         boolean done = DismemberService.performOn(operator, patient, pd, part, session.tool);
         if (!done) return false;
-        // performOn даёт 30 траумы, ванильная самоампутация - 10. Компенсируем разницу.
+
         if (session.self) pd.addTrauma(-20.0f * CutBridge.toolPain(session.tool));
-        // Ванильная культя кровит на 100 (2.4 L/min). Приглушаем до уровня Casualties: Unknown.
+
         AmputationAftercare.scaleStumpBleed(pd, part);
         CutProgress progress = CutCapability.get(patient).orElse(null);
         if (progress != null) {
@@ -154,7 +152,7 @@ public final class CutSessions {
     public static void stop(ServerPlayer operator, long token) {
         CutSession session = BY_OPERATOR.get(operator.getUUID());
         if (session != null && session.token == token) BY_OPERATOR.remove(operator.getUUID());
-        // Прогресс НЕ сбрасываем: рез остаётся открытым и кровит.
+
     }
 
     private static boolean valid(ServerPlayer operator, ServerPlayer patient, CutSession session) {
@@ -201,5 +199,9 @@ public final class CutSessions {
 
     public static void forget(UUID player) {
         BY_OPERATOR.remove(player);
+    }
+
+    public static void clear() {
+        BY_OPERATOR.clear();
     }
 }

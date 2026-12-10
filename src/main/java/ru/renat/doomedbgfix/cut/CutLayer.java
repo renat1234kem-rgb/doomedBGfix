@@ -2,7 +2,6 @@ package ru.renat.doomedbgfix.cut;
 
 import java.util.Locale;
 
-/** Границы кости и её сопротивление совпадают с оригиналом (0.34 / 0.66 / 4.5). */
 public enum CutLayer {
     SKIN  (0.00f, 0.10f, 1.00f),
     FAT   (0.10f, 0.20f, 1.25f),

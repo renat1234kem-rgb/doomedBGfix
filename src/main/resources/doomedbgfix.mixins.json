@@ -9,7 +9,6 @@
     "DrugServiceMixin",
     "CoopMedicalMixin",
     "CoopMedicalBandageMixin",
-    "WoundLedgerServiceBandageMixin",
     "CoopMedicalEyeMixin"
   ],
   "client": [
@@ -17,6 +16,6 @@
     "StatusPanelScreenMixin"
   ],
   "injectors": {
-    "defaultRequire": 0
+    "defaultRequire": 1
   }
 }

@@ -18,6 +18,14 @@ class CutMathTest {
     }
 
     @Test
+    void softTissuePainScalesWithMultiplier() {
+        float low = CutMath.pain(0.1f, 0.1f, 1f, 1f);
+        float high = CutMath.pain(0.1f, 0.1f, 1f, 2.5f);
+        assertEquals(low * 2.5f, high, 1e-4);
+        assertEquals(CutMath.pain(0.5f, 0.1f, 1f, 1f), CutMath.pain(0.5f, 0.1f, 1f, 9f), 1e-4);
+    }
+
+    @Test
     void boneBoundariesMatchVanilla() {
         assertEquals(0.34f, CutLayer.BONE.start, 1e-4);
         assertEquals(0.66f, CutLayer.BONE.end, 1e-4);

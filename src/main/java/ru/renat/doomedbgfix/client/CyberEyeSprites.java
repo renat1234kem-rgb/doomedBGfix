@@ -14,26 +14,18 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
-/**
- * Подбирает спрайт кибернетического глаза для панели здоровья (только клиент).
- * Текстуры лежат в assets/doomedbgfix/textures/gui/[alt/]eye_left_cyber.png,
- * eye_right_cyber.png и запасной eye_open_cyber.png, "alt/" соответствует DollStyle.ALT.
- */
 public final class CyberEyeSprites {
 
     private static final int EYE_W = 26;
     private static final int EYE_H = 12;
 
-    /** Кэш по ключу "стиль + файл"; Optional.empty() означает "текстуры нет", чтобы не искать её каждый кадр. */
     private static final Map<String, Optional<PuppetSprites.BodySpr>> CACHE = new HashMap<>();
 
     private CyberEyeSprites() {}
 
-    /** @return спрайт импланта или null, если на этом глазу импланта нет (тогда Doomed рисует свой). */
     public static PuppetSprites.BodySpr forEye(BodyPart part, String styleDir) {
         if (part != BodyPart.EYE_LEFT && part != BodyPart.EYE_RIGHT) return null;
-        // При осмотре другого игрока (Witness) ClientDoomedData описывает НАС, а не пациента,
-        // поэтому свой имплант там показывать нельзя.
+
         if (Minecraft.getInstance().screen instanceof WitnessPatientScanScreen) return null;
         if (ClientDoomedData.isLimbDismembered(part)) return null;
         if (ClientDoomedData.getLimbProstheticTier(part) != EyeImplantHandler.IMPLANT_TIER) return null;
@@ -55,7 +47,6 @@ public final class CyberEyeSprites {
         return Optional.empty();
     }
 
-    /** Вызывается при перезагрузке ресурсов, чтобы не держать устаревшие ответы. */
     public static void clear() {
         CACHE.clear();
     }

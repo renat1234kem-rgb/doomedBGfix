@@ -2,18 +2,13 @@ package ru.renat.doomedbgfix.cut;
 
 import static ru.renat.doomedbgfix.cut.CutLayer.clamp01;
 
-/** Чистая математика реза, без классов Minecraft. Ориентиры - ванильное AmputationCut / BleedHandler. */
 public final class CutMath {
     private CutMath() {}
 
     public static final float WORK_PER_SECOND = 0.075f;
-    /** Vanilla: один полный проход пилы = 0.08 работы. */
+
     public static final float WORK_PER_STROKE = 0.08f;
 
-    /** Множитель боли по мягким тканям. Синхронизируется из конфига каждый тик. */
-    public static float softPainMult = 2.5f;
-
-    // Калибровка крови: 100 единиц = 2.4 L/min (замер), 1 ед ~ 0.024 L/min.
     public static final float BLEED_SKIN_END   = 2.0f;
     public static final float BLEED_FAT_END    = 5.0f;
     public static final float BLEED_MUSCLE_END = 20.0f;
@@ -74,7 +69,6 @@ public final class CutMath {
         return sum;
     }
 
-    /** Кровь ДО полного отделения. Kultя после отделения режется отдельно, в aftercare. */
     public static float bleedTarget(float depth, float toolMult) {
         float b;
         if (depth < CutLayer.SKIN.end)        b = lerp(0.3f, BLEED_SKIN_END,   CutLayer.SKIN.frac(depth));
@@ -100,17 +94,12 @@ public final class CutMath {
         return Math.round(requiredTicks * (1f - clamp01(boneProgress)));
     }
 
-    /**
-     * Ванильная формула (2 + 4*depth + 3*boneWork/0.08) за проход, пересчитанная на работу.
-     * Мягкие ткани домножаются на softPainMult: в оригинале кожа/жир почти не чувствуются,
-     * потому что до кости всего ~0.34 работы. Кость остаётся как в оригинале.
-     */
-    public static float pain(float depth, float work, float toolMult) {
+    public static float pain(float depth, float work, float toolMult, float softMult) {
         float strokes = Math.max(0f, work) / WORK_PER_STROKE;
         boolean bone = CutLayer.at(depth) == CutLayer.BONE;
         float base = (2f + 4f * clamp01(depth)) * strokes;
         float boneBonus = bone ? 3f * strokes : 0f;
-        float mult = bone ? 1f : Math.max(0.1f, softPainMult);
+        float mult = bone ? 1f : Math.max(0.1f, softMult);
         return (base * mult + boneBonus) * toolMult;
     }
 

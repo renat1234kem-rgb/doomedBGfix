@@ -1,151 +1,184 @@
 package ru.renat.doomedbgfix.bandage;
 
 import net.mattlives.doomedmatu.body.BodyPart;
+import net.mattlives.doomedmatu.body.CoopMedical;
 import net.mattlives.doomedmatu.body.DressingVisual;
 import net.mattlives.doomedmatu.body.LimbData;
 import net.mattlives.doomedmatu.body.WoundLedgerService;
 import net.mattlives.doomedmatu.body.WoundRecord;
 import net.mattlives.doomedmatu.capability.DoomedData;
 import net.mattlives.doomedmatu.capability.DoomedDataUtil;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.registries.ForgeRegistries;
 import ru.renat.doomedbgfix.config.BGConfig;
 import ru.renat.doomedbgfix.server.CutBridge;
 
+import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.UUID;
 
-/**
- * Прогрессивная остановка кровотечения повязками (модель Casualties: Unknown)
- * + уход за уже одетыми ранами:
- *  - одетая рана с остатком крови <= порога досворачивается до нуля раз в секунду;
- *  - одетая рана с кровью выше порога остаётся бинтуемой (см. WoundLedgerServiceBandageMixin).
- */
 public final class BandageRework {
 
-    /** Минимальная кровь, до которой опускает рану прогрессивная остановка. */
-    public static final float FLOOR = 0.25f;
+    private static final float WRAPPED = 0.9f;
+    private static final float DRY_PER_SECOND = 2.0f;
+    private static final float MIN_SEEP = 0.25f;
 
-    private static final Map<String, Float> LAST_PROGRESS = new ConcurrentHashMap<>();
-    private static final Map<String, Float> SPENT = new ConcurrentHashMap<>();
+    private record Snapshot(UUID healer, long woundId, float bleeding) {}
+
+    private static final class Wrap {
+        final long woundId;
+        float last;
+        float spent;
+
+        Wrap(long woundId) {
+            this.woundId = woundId;
+        }
+    }
+
+    private static final Map<UUID, Wrap> WRAPS = new HashMap<>();
+    private static final Map<UUID, float[]> SOAK = new HashMap<>();
+    private static Snapshot pending;
 
     private BandageRework() {}
 
-    public static void onBandageProgress(ServerPlayer healer, ServerPlayer patient, BodyPart part,
-                                         float targetProgress, boolean finished, int itemSlot) {
-        if (!BGConfig.bandageProgressive()) return;
-        if (patient == null) return;
-
+    public static void before(ServerPlayer healer, ServerPlayer patient, BodyPart part) {
+        pending = null;
+        if (!BGConfig.bandageProgressive() || healer == null || patient == null) return;
         DoomedData data = CutBridge.data(patient);
         if (data == null || !data.isActive()) return;
-        LimbData limb = data.getLimb(part);
-        if (limb == null || limb.isDismembered()) return;
-
         WoundRecord wound = WoundLedgerService.selectedOrUrgentDressable(data, part);
-        if (wound == null) return;
+        if (wound != null) pending = new Snapshot(healer.getUUID(), wound.id(), wound.bleeding());
+    }
 
-        float quality = BandageProfiles.quality(dressingPath(healer, itemSlot));
-        String key = patient.getUUID() + "|" + part.name() + "|" + wound.id();
-
-        if (finished) {
-            stopBleed(limb, wound, BGConfig.bandageFullWrapBonusUnits() * quality);
-            LAST_PROGRESS.remove(key);
-            SPENT.remove(key);
-            DoomedDataUtil.sync(patient);
+    public static void after(ServerPlayer healer, ServerPlayer patient, BodyPart part, float target,
+                             CoopMedical.BandageProgressResult result) {
+        Snapshot snap = pending;
+        pending = null;
+        if (snap == null || result == CoopMedical.BandageProgressResult.REJECTED) {
+            if (healer != null && result == CoopMedical.BandageProgressResult.REJECTED) WRAPS.remove(healer.getUUID());
             return;
         }
+        DoomedData data = CutBridge.data(patient);
+        WoundRecord wound = data == null ? null : WoundLedgerService.findExact(data, part, snap.woundId());
+        if (wound == null) return;
 
-        float last = LAST_PROGRESS.getOrDefault(key, 0f);
-        if (targetProgress < last - 0.001f) {
-            last = 0f;
-            SPENT.remove(key);
+        Wrap wrap = WRAPS.get(snap.healer());
+        if (wrap == null || wrap.woundId != snap.woundId() || target < wrap.last - 0.001f) {
+            wrap = new Wrap(snap.woundId());
+            WRAPS.put(snap.healer(), wrap);
         }
-        float delta = targetProgress - last;
-        if (delta <= 0.0001f) return;
-        LAST_PROGRESS.put(key, targetProgress);
 
-        if (wound.bleeding() <= FLOOR) return;
-
-        float capacity = BGConfig.bandageCapacityBase() * quality;
-        float spent = SPENT.getOrDefault(key, 0f);
-        float room = Math.max(0f, capacity - spent);
-        if (room <= 0f) return;
-
-        float stop = Math.min(room, delta * capacity);
-        if (stop <= 0f) return;
-
-        if (stopBleed(limb, wound, stop)) {
-            SPENT.put(key, spent + stop);
+        float quality = BandageProfiles.quality(itemPath(healer.getMainHandItem()));
+        float budget = BGConfig.bandageCapacityBase() * quality;
+        float allowed;
+        if (result == CoopMedical.BandageProgressResult.COMPLETED) {
+            allowed = Math.max(0f, budget - wrap.spent) + BGConfig.bandageFullWrapBonusUnits() * quality;
+            WRAPS.remove(snap.healer());
+        } else {
+            allowed = Math.min(Math.max(0f, target - wrap.last) * budget, Math.max(0f, budget - wrap.spent));
+            wrap.last = target;
+            wrap.spent += allowed;
         }
-        DoomedDataUtil.sync(patient);
+
+        float floor = Math.max(0f, snap.bleeding() - allowed);
+        if (floor > wound.bleeding()) {
+            wound.setBleeding(floor);
+            WoundLedgerService.applyProjection(data.getLimb(part));
+            DoomedDataUtil.sync(patient);
+        }
     }
 
-    /**
-     * Раз в секунду: мелкое остаточное кровотечение под уже наложенной повязкой
-     * досворачиваем до нуля, чтобы "полностью забинтованная" рана не капала 0.05 л/мин.
-     */
     public static void tick(ServerPlayer player, DoomedData data) {
         if (data == null || !data.isActive() || player.tickCount % 20 != 0) return;
-        float cap = BGConfig.dressedResidualBleedUnits();
-        if (cap <= 0f) return;
+        float seep = BGConfig.dressedResidualBleedUnits();
+        boolean soaking = BGConfig.bandageSoak();
+        float[] meter = SOAK.get(player.getUUID());
+        boolean sync = false;
+        boolean wet = false;
 
-        boolean any = false;
-        for (BodyPart part : BodyPart.VALUES) {
+        for (BodyPart part : BodyPart.values()) {
             LimbData limb = data.getLimb(part);
             if (limb == null || limb.isDismembered()) continue;
-            boolean limbChanged = false;
+
+            boolean dressed = false;
+            boolean wrapped = false;
+            boolean clotted = false;
+            float wrappedBleed = 0f;
+            float total = 0f;
             for (WoundRecord w : limb.getWounds()) {
+                total += w.bleeding();
                 if (w.dressing() == DressingVisual.NONE) continue;
-                float b = w.bleeding();
-                if (b > 0f && b <= cap) {
+                dressed = true;
+                if (seep > 0f && w.bleeding() > 0f && w.bleeding() <= seep) {
                     w.setBleeding(0f);
-                    limbChanged = true;
+                    clotted = true;
+                }
+                if (w.dressingProgress() >= WRAPPED) {
+                    wrapped = true;
+                    wrappedBleed += w.bleeding();
                 }
             }
-            if (limbChanged) {
+            if (clotted) {
                 WoundLedgerService.applyProjection(limb);
-                any = true;
+                sync = true;
             }
+            if (!dressed || !wrapped || !soaking) {
+                if (meter != null) meter[part.ordinal()] = 0f;
+                continue;
+            }
+
+            float unattributed = Math.max(0f, limb.getBleed() - total);
+            float leak = wrappedBleed + unattributed;
+            if (meter == null) {
+                meter = new float[BodyPart.values().length];
+                SOAK.put(player.getUUID(), meter);
+            }
+            int i = part.ordinal();
+            if (leak > Math.max(seep, MIN_SEEP)) {
+                meter[i] += leak;
+                if (meter[i] >= BGConfig.bandageSoakCapacity() * BandageProfiles.quality(limb.getDressingVisual())) {
+                    soakThrough(player, data, part, limb);
+                    meter[i] = 0f;
+                    sync = true;
+                }
+            } else {
+                meter[i] = Math.max(0f, meter[i] - DRY_PER_SECOND);
+            }
+            wet |= meter[i] > 0f;
         }
-        if (any) DoomedDataUtil.sync(player);
+
+        if (!wet) SOAK.remove(player.getUUID());
+        if (sync) DoomedDataUtil.sync(player);
     }
 
-    private static boolean stopBleed(LimbData limb, WoundRecord wound, float amount) {
-        if (amount <= 0f) return false;
-        float before = wound.bleeding();
-        if (before <= FLOOR) return false;
-        wound.setBleeding(Math.max(FLOOR, before - amount));
+    private static void soakThrough(ServerPlayer player, DoomedData data, BodyPart part, LimbData limb) {
+        WoundLedgerService.reconcileRegion(data, part);
+        boolean remaining = false;
+        for (WoundRecord w : limb.getWounds()) {
+            if (w.dressing() != DressingVisual.NONE && w.dressingProgress() >= WRAPPED) w.setDressing(DressingVisual.NONE);
+            remaining |= w.dressing() != DressingVisual.NONE;
+        }
+        if (!remaining) limb.setDressingTicks(0);
         WoundLedgerService.applyProjection(limb);
-        return true;
+        player.displayClientMessage(Component.translatable("doomedbgfix.bandage.soaked"), true);
     }
 
-    private static String dressingPath(ServerPlayer healer, int slot) {
-        if (healer == null) return "";
-        ItemStack main = healer.getMainHandItem();
-        ItemStack off = healer.getOffhandItem();
-        ItemStack inSlot = ItemStack.EMPTY;
-        Inventory inv = healer.getInventory();
-        if (inv != null && slot >= 0 && slot < inv.getContainerSize()) {
-            inSlot = inv.getItem(slot);
-        }
-        if (isDressing(main)) return path(main);
-        if (isDressing(off)) return path(off);
-        if (isDressing(inSlot)) return path(inSlot);
-        if (main != null && !main.isEmpty()) return path(main);
-        if (off != null && !off.isEmpty()) return path(off);
-        if (inSlot != null && !inSlot.isEmpty()) return path(inSlot);
-        return "";
+    public static void forget(UUID player) {
+        WRAPS.remove(player);
+        SOAK.remove(player);
     }
 
-    private static boolean isDressing(ItemStack s) {
-        return s != null && !s.isEmpty() && s.getItem() instanceof net.mattlives.doomedmatu.item.DressingItem;
+    public static void clear() {
+        WRAPS.clear();
+        SOAK.clear();
+        pending = null;
     }
 
-    private static String path(ItemStack s) {
-        if (s == null || s.isEmpty()) return "";
-        net.minecraft.resources.ResourceLocation id = ForgeRegistries.ITEMS.getKey(s.getItem());
+    private static String itemPath(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) return "";
+        var id = ForgeRegistries.ITEMS.getKey(stack.getItem());
         return id == null ? "" : id.getPath();
     }
 }

@@ -20,7 +20,6 @@ import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.registries.ForgeRegistries;
 import ru.renat.doomedbgfix.config.BGConfig;
 
-/** ПКМ пустым пакетом (или недопитым физраствором) по бочке с физраствором/Рингером. */
 public final class BarrelFill {
 
     @SubscribeEvent

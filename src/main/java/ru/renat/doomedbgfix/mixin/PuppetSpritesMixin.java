@@ -9,11 +9,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import ru.renat.doomedbgfix.client.CyberEyeSprites;
 
-/**
- * Клиентский миксин (см. секцию "client" в doomedbgfix.mixins.json).
- * Панель здоровья Doomed берёт спрайт глаза через PuppetSprites.eyeOpen(part),
- * для глаза с имплантом подставляем свой спрайт.
- */
 @Mixin(value = PuppetSprites.class, remap = false)
 public abstract class PuppetSpritesMixin {
 

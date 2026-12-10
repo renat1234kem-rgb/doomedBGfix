@@ -13,10 +13,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import ru.renat.doomedbgfix.server.EyeCutSessions;
 
-/**
- * Готовый имплант. ПКМ в воздух - мини-игра установки себе в пустую глазницу.
- * Установка другому игроку идёт через правый клик по нему (см. CoopMedicalEyeMixin).
- */
 public class EyeImplantItem extends Item {
 
     public EyeImplantItem(Properties properties) {

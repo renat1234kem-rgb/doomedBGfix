@@ -7,14 +7,6 @@ import net.mattlives.doomedmatu.capability.DoomedDataUtil;
 import net.minecraft.server.level.ServerPlayer;
 import ru.renat.doomedbgfix.config.BGConfig;
 
-/**
- * Ванильная фантомка (AmputationHandler.tick):
- *   phantomPain = 18 + susceptibility * (0.35..0.65), susceptibility = 52..88  ->  36..70 боли,
- *   эпизод 12..40 с, и он входит в maxPain() всего тела.
- * Здесь только идемпотентные потолки: ничего не умножается каждый тик, поэтому
- * значение не схлопывается в ноль и не конфликтует с логикой самого мода.
- * Работает для любой ампутации, не только для нашей мини-игры.
- */
 public final class PhantomNerf {
 
     private PhantomNerf() {}

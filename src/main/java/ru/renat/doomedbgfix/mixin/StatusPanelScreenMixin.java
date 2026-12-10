@@ -13,11 +13,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import ru.renat.doomedbgfix.eye.EyeTools;
 
-/**
- * Клик холодным оружием / ножом для растений по глазу на панели здоровья отправляет
- * штатный пакет "начать ампутацию". Сервер (CoopMedicalEyeMixin) запускает мини-игру.
- * Клиентский миксин: см. секцию "client" в doomedbgfix.mixins.json.
- */
 @Mixin(value = StatusPanelScreen.class, remap = false)
 public abstract class StatusPanelScreenMixin {
 

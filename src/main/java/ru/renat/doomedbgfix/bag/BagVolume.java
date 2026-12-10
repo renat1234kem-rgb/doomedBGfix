@@ -5,44 +5,27 @@ import net.mattlives.doomedmatu.capability.DoomedData;
 import net.mattlives.doomedmatu.item.BloodBagItem;
 import net.mattlives.doomedmatu.item.FluidSyringeItem;
 import net.mattlives.doomedmatu.registry.DoomedItems;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.registries.ForgeRegistries;
 
-/**
- * Остаток пакета в наших единицах: 100 = полный.
- * Кровяной пакет определяем максимально устойчиво: instanceof, registry-имя
- * (bloodbag*, кроме empty*) и имя класса - чтобы ёмкость больше не путалась с физраствором.
- */
 public final class BagVolume {
 
     public static final String TAG = "BGFixBagMl";
     public static final int FULL = 100;
 
-    public static final float BLOOD_LITRES = 0.75f;
-    public static final float SALINE_LITRES = 0.5f;
+    private static final float BLOOD_LITRES = 0.75f;
+    private static final float SALINE_LITRES = 0.5f;
 
     private BagVolume() {}
 
-    public static String path(ItemStack s) {
-        if (s == null || s.isEmpty()) return "";
-        ResourceLocation id = ForgeRegistries.ITEMS.getKey(s.getItem());
-        return id == null ? "" : id.getPath();
-    }
-
     public static boolean isBlood(ItemStack s) {
-        if (s == null || s.isEmpty()) return false;
-        if (s.getItem() instanceof BloodBagItem) return true;
-        String p = path(s);
-        if (p.isEmpty() || p.startsWith("empty")) return false;
-        if (p.contains("bloodbag")) return true;
-        return s.getItem().getClass().getSimpleName().contains("BloodBag");
+        return !s.isEmpty() && s.getItem() instanceof BloodBagItem;
     }
 
     public static boolean isSaline(ItemStack s) {
-        if (s == null || s.isEmpty()) return false;
-        return "saline".equals(path(s));
+        return !s.isEmpty() && s.is(DoomedItems.SALINE.get());
     }
 
     public static boolean isBag(ItemStack s) {
@@ -50,8 +33,9 @@ public final class BagVolume {
     }
 
     public static int get(ItemStack s) {
-        if (!isBag(s) || s.getTag() == null || !s.getTag().contains(TAG)) return FULL;
-        return Math.max(0, Math.min(FULL, s.getTag().getInt(TAG)));
+        CompoundTag tag = s.getTag();
+        if (tag == null || !tag.contains(TAG)) return FULL;
+        return Math.max(0, Math.min(FULL, tag.getInt(TAG)));
     }
 
     public static void set(ItemStack s, int units) {
@@ -60,53 +44,52 @@ public final class BagVolume {
         else s.getOrCreateTag().putInt(TAG, v);
     }
 
-    public static float litresFull(ItemStack s) {
-        return isBlood(s) ? BLOOD_LITRES : SALINE_LITRES;
-    }
-
     public static int capacityMl(ItemStack s) {
-        return Math.round(litresFull(s) * 1000f);
+        return Math.round((isBlood(s) ? BLOOD_LITRES : SALINE_LITRES) * 1000f);
     }
 
-    public static int realMl(ItemStack s) {
-        return Math.round(capacityMl(s) * get(s) / (float) FULL);
+    public static int mlFor(int capacityMl, int units) {
+        return Math.round(capacityMl * units / (float) FULL);
     }
 
-    /**
-     * Списывает use единиц. Когда пакет выжат досуха, он ВСЕГДА возвращается
-     * пустым пакетом: после крови - заражённым, после физраствора - стерильным.
-     */
-    public static void consume(ServerPlayer player, DoomedData patient, ItemStack stack, int use) {
+    public static int consume(ServerPlayer player, DoomedData patient, ItemStack stack, int use) {
         int left = Math.max(0, get(stack) - use);
+        boolean blood = isBlood(stack);
+        int mask = blood ? FluidSyringeItem.bloodPathogenMask(stack) | ContagionHandler.bloodPathogenMask(patient) : 0;
 
-        ItemStack target;
-        if (stack.getCount() > 1) {
-            target = stack.split(1);
-            set(target, left);
-            give(player, target);
-        } else {
-            target = stack;
-            set(target, left);
+        ItemStack bag = stack.getCount() > 1 ? stack.split(1) : stack;
+        if (left > 0) {
+            set(bag, left);
+            if (bag != stack) give(player, bag);
+            return left;
         }
+        if (bag == stack) stack.shrink(1);
+        give(player, emptied(blood, mask));
+        return 0;
+    }
 
-        if (left > 0) return;
+    public static void sweep(ServerPlayer player) {
+        if (player.tickCount % 20 != 0) return;
+        Inventory inv = player.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            ItemStack s = inv.getItem(i);
+            if (s.isEmpty() || !isBag(s) || get(s) != 0) continue;
+            boolean blood = isBlood(s);
+            ItemStack empty = emptied(blood, blood ? FluidSyringeItem.bloodPathogenMask(s) : 0);
+            empty.setCount(s.getCount());
+            inv.setItem(i, empty);
+        }
+    }
 
-        boolean blood = isBlood(target);
-        int mask = FluidSyringeItem.bloodPathogenMask(target);
-        target.shrink(1);
-
+    private static ItemStack emptied(boolean blood, int mask) {
         ItemStack empty = new ItemStack(DoomedItems.EMPTY_BLOOD_BAG.get());
-        if (blood) {
-            FluidSyringeItem.setContaminated(empty, true);
-            FluidSyringeItem.addBloodPathogens(empty, mask | ContagionHandler.bloodPathogenMask(patient));
-        } else {
-            FluidSyringeItem.setContaminated(empty, false);
-        }
-        give(player, empty);
+        FluidSyringeItem.setContaminated(empty, blood);
+        if (blood) FluidSyringeItem.addBloodPathogens(empty, mask);
+        return empty;
     }
 
     public static void give(ServerPlayer player, ItemStack stack) {
-        if (stack == null || stack.isEmpty()) return;
+        if (stack.isEmpty()) return;
         if (!player.getInventory().add(stack)) player.drop(stack, false);
     }
 }

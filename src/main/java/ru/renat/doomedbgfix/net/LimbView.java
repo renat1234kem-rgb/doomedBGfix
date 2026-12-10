@@ -5,7 +5,6 @@ import net.mattlives.doomedmatu.body.LimbData;
 import net.mattlives.doomedmatu.capability.DoomedData;
 import net.minecraft.network.FriendlyByteBuf;
 
-/** Компактный срез тканей для отрисовки мини-игры. */
 public record LimbView(float skin, float muscle, int bone, float bleed, float pain,
                        float infection, float frostbite, float burn,
                        boolean tourniquet, boolean blocked, boolean splinted,

@@ -29,41 +29,26 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-/**
- * Мини-игры с глазом: удаление (MODE_CUT) и установка импланта (MODE_INSTALL),
- * на себе и на другом игроке. Сервер хранит прогресс 13 сегментов и считает боль, кровь и травму,
- * клиент присылает только "сколько проведено".
- *
- * Прогресс удаления не хранится отдельно: он выводится из здоровья мышц глаза (как глубина реза
- * у конечностей выводится из кожи и мышц). Резали глаз, бросили, вернулись - этапы восстановятся
- * по мышцам, а по мере их заживления прогресс сам откатывается.
- */
 public final class EyeCutSessions {
 
     private static final Map<UUID, EyeCutSession> BY_OPERATOR = new HashMap<>();
 
-    /** Предел прогресса сегмента за тик и за пакет (защита от подделки пакетов). */
     private static final float MAX_PER_TICK = 0.045f;
     private static final float MAX_PER_PACKET = 0.30f;
 
     private static final double COOP_RANGE_SQ = 36.0;
 
-    // Боль / кровь / травма за ПОЛНЫЙ этап (делится поровну между его сегментами). Индексы: [режим][этап по порядку].
-    // Удаление намного больнее обычной ампутации, установка заметно мягче.
     private static final float[][] PAIN_FULL   = {{45f, 70f, 100f}, {10f, 14f, 8f}};
     private static final float[][] BLEED_FULL  = {{10f, 14f, 8f},   {0f, 3f, 2f}};
     private static final float[][] TRAUMA_FULL = {{4f, 8f, 10f},    {0f, 2f, 2f}};
     private static final float HEAD_PAIN_SHARE = 0.4f;
     private static final float HEAD_BLEED_SHARE = 0.5f;
 
-    /** Потолок прогресса при открытии/синхронизации, чтобы "почти готовый" глаз не завершился сам по себе. */
     private static final float OPEN_CAP = 0.97f;
     private static final float SYNC_CAP = 0.995f;
     private static final float SYNC_TOLERANCE = 0.02f;
 
     private EyeCutSessions() {}
-
-    // ------------------------------------------------------------------ вход
 
     public static boolean openSelf(ServerPlayer player, BodyPart part, int mode, boolean forceInteractive) {
         if (!CoopMedical.canSelfTreat(player)) return false;
@@ -75,10 +60,6 @@ public final class EyeCutSessions {
         return start(healer, patient, part, mode, forceInteractive);
     }
 
-    /**
-     * Обработка правого клика по игроку с выбранным глазом (или головой) на панели WITNESS.
-     * @return true, если действие обработано (Doomed дальше ничего не делает)
-     */
     public static boolean startCoop(ServerPlayer healer, ServerPlayer patient, DoomedData pd, ItemStack held, BodyPart aimed) {
         if (aimed == null || pd == null || !pd.isActive()) return false;
         boolean aimsEye = EyeFunctionService.isEye(aimed) || aimed == BodyPart.HEAD;
@@ -90,7 +71,7 @@ public final class EyeCutSessions {
                 healer.displayClientMessage(Component.translatable("doomedbgfix.eye.implant.no_empty_socket_other"), true);
                 return true;
             }
-            // Как у протезов Doomed: согласие -> после ответа вызовется openAuthorizedConsentedTreatment (см. миксин).
+
             if (ConsentGate.requestDeferredTreatment(healer, patient, TreatmentKind.INSTALL_PROSTHETIC, part)) {
                 openCoop(healer, patient, part, EyeCutModel.MODE_INSTALL, false);
             }
@@ -109,12 +90,12 @@ public final class EyeCutSessions {
                 return true;
             }
             if (DoomedConfig.requireCrossPlayerTreatmentConsent()) {
-                // Здоровый глаз ещё можно спасти, поэтому без ответа пациента (без сознания) не режем.
+
                 if (ConsentGate.cannotAnswer(patient)) {
                     healer.displayClientMessage(Component.translatable("doomedbgfix.eye.cut.cannot_answer"), true);
                     return true;
                 }
-                // false = пациенту отправлен запрос; после согласия Doomed вызовет openAuthorizedMinigame (см. миксин).
+
                 if (!ConsentGate.clears(healer, patient, TreatmentKind.AMPUTATE, part, 0.0f)) return true;
             }
             openCoop(healer, patient, part, EyeCutModel.MODE_CUT, false);
@@ -123,7 +104,6 @@ public final class EyeCutSessions {
         return false;
     }
 
-    /** Нужный глаз: тот, что выбран, иначе первый подходящий (левый приоритетнее). null - подходящих нет. */
     public static BodyPart pickEye(DoomedData pd, BodyPart aimed, boolean absent) {
         if (EyeFunctionService.isEye(aimed)) {
             return EyeFunctionService.isAbsent(pd, aimed) == absent ? aimed : null;
@@ -146,7 +126,7 @@ public final class EyeCutSessions {
                 self ? -1 : patient.getId(), self, part, mode, now);
 
         if (mode == EyeCutModel.MODE_CUT) {
-            // Начинаем с того места, которое уже "намотали" мышцы глаза.
+
             float implied = Math.min(OPEN_CAP, EyeCutModel.impliedFromMuscle(pd.getLimb(part).getMuscleHealth()));
             EyeCutModel.fromTotal(implied, mode, s.seg);
         }
@@ -156,8 +136,6 @@ public final class EyeCutSessions {
                 s.seg.clone(), LimbView.of(pd, part), PatientSnapshot.of(pd), force));
         return true;
     }
-
-    // ------------------------------------------------------------------ условия
 
     private static boolean toolOk(ServerPlayer operator, int mode) {
         ItemStack held = operator.getMainHandItem();
@@ -181,8 +159,6 @@ public final class EyeCutSessions {
         if (!eligible(operator, pd, s.part, s.mode)) return false;
         return s.self || (operator.distanceToSqr(patient) <= COOP_RANGE_SQ && operator.hasLineOfSight(patient));
     }
-
-    // ------------------------------------------------------------------ работа
 
     public static void work(ServerPlayer operator, long token, int partOrdinal, int index, float delta) {
         EyeCutSession s = BY_OPERATOR.get(operator.getUUID());
@@ -237,7 +213,6 @@ public final class EyeCutSessions {
                 LimbView.of(pd, s.part)));
     }
 
-    /** Мышцы - источник истины: если они зажили (или глаз травмировали иначе), прогресс подтягивается к ним. */
     private static void syncFromMuscle(DoomedData pd, EyeCutSession s) {
         float implied = Math.min(SYNC_CAP, EyeCutModel.impliedFromMuscle(pd.getLimb(s.part).getMuscleHealth()));
         if (Math.abs(EyeCutModel.total(s.seg, s.mode) - implied) > SYNC_TOLERANCE) {
@@ -262,8 +237,7 @@ public final class EyeCutSessions {
         pd.setAdrenaline(Math.max(pd.getAdrenaline(), 35f));
 
         if (s.mode == EyeCutModel.MODE_CUT) {
-            // Прогресс привязан к мышцам. Кожа только позволяет крови держаться (BleedHandler обрезает кровь
-            // до 100 * (1 - skin/100)), поэтому снижаем её вместе с прогрессом, но не до нуля.
+
             float total = EyeCutModel.total(s.seg, s.mode);
             eye.setMuscleHealth(Math.min(eye.getMuscleHealth(), EyeCutModel.muscleForTotal(total)));
             eye.setSkinHealth(Math.min(eye.getSkinHealth(), 100f - 85f * total));
@@ -278,12 +252,10 @@ public final class EyeCutSessions {
         return true;
     }
 
-    // ------------------------------------------------------------------ жизненный цикл
-
     public static void stop(ServerPlayer operator, long token) {
         EyeCutSession s = BY_OPERATOR.get(operator.getUUID());
         if (s != null && s.token == token) BY_OPERATOR.remove(operator.getUUID());
-        // Прогресс удаления сохраняется в мышцах глаза, прогресс установки не сохраняется (имплант остаётся у оператора).
+
     }
 
     public static void tick(ServerPlayer player) {
@@ -295,5 +267,9 @@ public final class EyeCutSessions {
 
     public static void forget(UUID player) {
         BY_OPERATOR.remove(player);
+    }
+
+    public static void clear() {
+        BY_OPERATOR.clear();
     }
 }

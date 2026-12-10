@@ -16,14 +16,6 @@ import ru.renat.doomedbgfix.eye.EyeCutModel;
 import ru.renat.doomedbgfix.eye.EyeTools;
 import ru.renat.doomedbgfix.server.EyeCutSessions;
 
-/**
- * Doomed знает AMPUTATE только для конечностей (isAmputatable), глаз там нет. Подключаем свои мини-игры:
- *  1) самолечение: клик инструментом по глазу в панели здоровья -> удаление глаза;
- *  2) правый клик по другому игроку с выбранным глазом: удаление глаза / установка импланта;
- *  3) продолжение установки после того, как пациент дал согласие.
- * Согласие на удаление Doomed обрабатывает сам и затем вызывает DismemberService.openAuthorizedMinigame
- * (там стоит наша ветка в DismemberServiceMixin).
- */
 @Mixin(value = CoopMedical.class, remap = false)
 public abstract class CoopMedicalEyeMixin {
 

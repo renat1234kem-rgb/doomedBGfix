@@ -8,7 +8,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import ru.renat.doomedbgfix.registry.EyeItems;
 
-/** Какими предметами работают с глазом: вырезают (нож для растений и холодное оружие, без топоров) и ставят имплант. */
 public final class EyeTools {
 
     private static final TagKey<Item> FORGE_SWORDS  = forge("tools/swords");

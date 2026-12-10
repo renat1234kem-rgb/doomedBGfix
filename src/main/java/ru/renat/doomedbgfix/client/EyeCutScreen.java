@@ -20,14 +20,7 @@ import ru.renat.doomedbgfix.net.LimbView;
 import ru.renat.doomedbgfix.net.S2CEyeCutStatePacket;
 import ru.renat.doomedbgfix.net.S2COpenEyeCutPacket;
 
-import java.util.Locale;
 
-/**
- * Мини-игры с глазом (на себе и на другом игроке), три этапа в каждой.
- *  Удаление (скальпель): ободок -> четыре мышцы -> зрительный нерв.
- *  Установка (пинцет):   нерв  -> четыре мышцы  -> ободок (швы).
- * Прогресс, боль и кровь считает сервер, здесь только ввод и отрисовка.
- */
 public final class EyeCutScreen extends DoomedScreen {
 
     private static final float CX = 640f;
@@ -42,7 +35,6 @@ public final class EyeCutScreen extends DoomedScreen {
     private static final float[] MUSCLE_DEG = {-45f, 45f, 135f, 225f};
     private static final float NERVE_DEG = 90f;
 
-    /** Сколько пикселей движения даёт полный прогресс. */
     private static final float RIM_SEG_PX = (float) (R * Math.PI * 2.0 / EyeCutModel.RIM) * 1.1f;
     private static final float MUSCLE_SWEEP_PX = 150f;
     private static final float NERVE_SWEEP_PX = 120f;
@@ -104,7 +96,6 @@ public final class EyeCutScreen extends DoomedScreen {
         return mode == EyeCutModel.MODE_INSTALL ? "doomedbgfix.eye.install." : "doomedbgfix.eye.cut.";
     }
 
-    /** Насколько ткань "цела": при удалении убывает с прогрессом, при установке растёт (прикрепляется). */
     private float intact(float progress) {
         return mode == EyeCutModel.MODE_INSTALL ? progress : 1f - progress;
     }
@@ -112,11 +103,9 @@ public final class EyeCutScreen extends DoomedScreen {
     @Override
     protected float[] handDrawPos(float vmx, float vmy) {
         if (!holding || mode == EyeCutModel.MODE_INSTALL) return null;
-        // Скальпель торчит влево от курсора, рука держит рукоять справа.
+
         return new float[]{vmx + SCALPEL_W - 30f, vmy + 8f};
     }
-
-    // ---------------------------------------------------------------- input
 
     @Override
     protected boolean doMouseClicked(double hx, double hy, int button) {
@@ -216,8 +205,6 @@ public final class EyeCutScreen extends DoomedScreen {
         return (float) (-dx * Math.sin(a) + dy * Math.cos(a));
     }
 
-    // ---------------------------------------------------------------- server state
-
     public void accept(S2CEyeCutStatePacket state) {
         if (state.token() != token) return;
 
@@ -253,7 +240,7 @@ public final class EyeCutScreen extends DoomedScreen {
                 ClientSfx.play(DoomedSounds.BEEP1.get(), 0.25f, 0.8f + after * 0.5f);
             } else {
                 ClientSfx.play(DoomedSounds.CUTEYE.get(), 0.7f, 0.4f);
-                // Вспышка боли только у того, кому режут глаз (оператор на другом игроке боли не чувствует).
+
                 if (patientId == -1) winceFlash(Math.min(0.55f, 0.15f + after * 0.4f));
             }
         }
@@ -274,8 +261,6 @@ public final class EyeCutScreen extends DoomedScreen {
         EyeCutClient.clear(this);
         super.onClose();
     }
-
-    // ---------------------------------------------------------------- rendering
 
     @Override
     protected void renderDoomed(GuiGraphics gg, float hx, float hy, float partialTick) {
@@ -322,7 +307,6 @@ public final class EyeCutScreen extends DoomedScreen {
         }
     }
 
-    /** Полоса вдоль направления deg от радиуса near до far, сужающаяся к дальнему концу. */
     private void drawBar(GuiGraphics gg, float deg, float near, float far, float half, int color) {
         double a = Math.toRadians(deg);
         float ux = (float) Math.cos(a);
@@ -348,7 +332,6 @@ public final class EyeCutScreen extends DoomedScreen {
         gg.fill((int) CX - 22, (int) CY - 30, (int) CX - 12, (int) CY - 22, 0xCCFFFFFF);
     }
 
-    /** Кибернетический глаз: стальной корпус, линза наливается светом по мере установки. */
     private void drawImplant(GuiGraphics gg) {
         float glow = EyeCutModel.total(shown, mode);
         fillCircle(gg, R, 0xFF70757D);
@@ -429,8 +412,7 @@ public final class EyeCutScreen extends DoomedScreen {
                 (int) CX, y, 0xFFE8E0D0);
 
         if (view != null) {
-            String line = String.format(Locale.ROOT, "bleed %.2f L/min   blood %.2f L   pain %d",
-                    view.bleedRate(), view.blood(), Math.round(view.pain()));
+            String line = CutClient.vitals(view);
             gg.drawCenteredString(this.font, line, (int) CX, y + 14, 0xFFE08080);
         }
 

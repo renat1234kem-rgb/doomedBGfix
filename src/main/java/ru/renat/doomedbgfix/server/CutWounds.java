@@ -16,11 +16,6 @@ import ru.renat.doomedbgfix.cut.CutLayer;
 import ru.renat.doomedbgfix.cut.CutMath;
 import ru.renat.doomedbgfix.cut.LimbCut;
 
-/**
- * Рез живёт как настоящая рана в журнале Doomed.
- * Тип SURGICAL_INCISION выбран намеренно: по WoundCarePolicy он ВСЕГДА глубокий,
- * значит рану можно зашить сразу, на любом этапе пиления (и без жгута тоже).
- */
 public final class CutWounds {
     private CutWounds() {}
 
