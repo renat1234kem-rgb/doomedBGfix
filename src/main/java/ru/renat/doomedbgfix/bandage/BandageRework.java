@@ -16,6 +16,7 @@ import ru.renat.doomedbgfix.config.BGConfig;
 import ru.renat.doomedbgfix.server.CutBridge;
 
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
@@ -24,6 +25,7 @@ public final class BandageRework {
     private static final float WRAPPED = 0.9f;
     private static final float LOOSENED = 0.5f;
     private static final float MIN_SEEP = 0.25f;
+    private static final long SESSION_TICKS = 200L;
 
     private record Snapshot(UUID healer, long woundId, float bleeding, float progress) {}
 
@@ -31,11 +33,13 @@ public final class BandageRework {
         final long woundId;
         float last;
         float spent;
+        long until;
 
-        Wrap(long woundId, float last, float spent) {
+        Wrap(long woundId, float last, float spent, long until) {
             this.woundId = woundId;
             this.last = last;
             this.spent = spent;
+            this.until = until;
         }
     }
 
@@ -69,9 +73,10 @@ public final class BandageRework {
         float budget = BGConfig.bandageCapacityBase() * quality;
         Wrap wrap = WRAPS.get(snap.healer());
         if (wrap == null || wrap.woundId != snap.woundId() || target < wrap.last - 0.001f) {
-            wrap = new Wrap(snap.woundId(), snap.progress(), snap.progress() * budget);
+            wrap = new Wrap(snap.woundId(), snap.progress(), snap.progress() * budget, 0L);
             WRAPS.put(snap.healer(), wrap);
         }
+        wrap.until = healer.serverLevel().getGameTime() + SESSION_TICKS;
 
         float allowed;
         if (result == CoopMedical.BandageProgressResult.COMPLETED) {
@@ -89,10 +94,16 @@ public final class BandageRework {
             wound.setBleeding(floor);
             changed = true;
         }
-        if (BGConfig.bandageSoak() && wound.dressingProgress() >= WRAPPED && wound.bleeding() > seepLimit()) {
+        if (result == CoopMedical.BandageProgressResult.COMPLETED && BGConfig.bandageSoak()
+                && wound.dressingProgress() >= WRAPPED && wound.bleeding() > seepLimit()) {
             wound.setDressingProgress(LOOSENED);
-            WRAPS.remove(snap.healer());
             changed = true;
+            healer.displayClientMessage(Component.translatable("doomedbgfix.bandage.soaked"), true);
+        }
+        if (BGConfig.bandageDebug()) {
+            healer.sendSystemMessage(Component.literal(String.format(Locale.ROOT,
+                    "[bandage] %s target=%.2f wound=%.2f bleed=%.1f (before %.1f, allowed %.1f)",
+                    result, target, wound.dressingProgress(), wound.bleeding(), snap.bleeding(), allowed)));
         }
         if (changed) {
             WoundLedgerService.applyProjection(data.getLimb(part));
@@ -104,6 +115,7 @@ public final class BandageRework {
         if (data == null || !data.isActive() || player.tickCount % 20 != 0) return;
         float seep = BGConfig.dressedResidualBleedUnits();
         boolean loosen = BGConfig.bandageSoak();
+        long now = player.serverLevel().getGameTime();
         boolean sync = false;
 
         for (BodyPart part : BodyPart.values()) {
@@ -121,7 +133,7 @@ public final class BandageRework {
                     w.setBleeding(0f);
                     clotted = true;
                 }
-                if (w.dressingProgress() >= WRAPPED) {
+                if (w.dressingProgress() >= WRAPPED && !beingWrapped(w.id(), now)) {
                     wrapped = true;
                     wrappedBleed += w.bleeding();
                 }
@@ -132,8 +144,8 @@ public final class BandageRework {
             }
             if (!loosen || !wrapped) continue;
 
-            float leak = wrappedBleed + Math.max(0f, limb.getBleed() - total);
-            if (leak > seepLimit()) {
+            float unattributed = Math.max(0f, limb.getBleed() - total);
+            if (wrappedBleed > seepLimit() || unattributed > MIN_SEEP) {
                 loosen(player, data, part, limb);
                 sync = true;
             }
@@ -143,11 +155,21 @@ public final class BandageRework {
 
     private static void loosen(ServerPlayer player, DoomedData data, BodyPart part, LimbData limb) {
         WoundLedgerService.reconcileRegion(data, part);
+        long now = player.serverLevel().getGameTime();
         for (WoundRecord w : limb.getWounds()) {
-            if (w.dressing() != DressingVisual.NONE && w.dressingProgress() >= WRAPPED) w.setDressingProgress(LOOSENED);
+            if (w.dressing() != DressingVisual.NONE && w.dressingProgress() >= WRAPPED && !beingWrapped(w.id(), now)) {
+                w.setDressingProgress(LOOSENED);
+            }
         }
         WoundLedgerService.applyProjection(limb);
         player.displayClientMessage(Component.translatable("doomedbgfix.bandage.soaked"), true);
+    }
+
+    private static boolean beingWrapped(long woundId, long now) {
+        for (Wrap wrap : WRAPS.values()) {
+            if (wrap.woundId == woundId && wrap.until > now) return true;
+        }
+        return false;
     }
 
     private static float seepLimit() {

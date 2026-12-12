@@ -40,8 +40,10 @@ public final class BGConfig {
     private static final ForgeConfigSpec.DoubleValue BANDAGE_QUALITY_DEFAULT;
     private static final ForgeConfigSpec.DoubleValue DRESSED_RESIDUAL;
     private static final ForgeConfigSpec.BooleanValue BANDAGE_SOAK;
+    private static final ForgeConfigSpec.BooleanValue BANDAGE_DEBUG;
     private static final ForgeConfigSpec.DoubleValue DEFIB_RESTART;
     private static final ForgeConfigSpec.DoubleValue DEFIB_PITY;
+    private static final ForgeConfigSpec.DoubleValue DEFIB_TOLERANCE;
     private static final ForgeConfigSpec.ConfigValue<List<? extends String>> BANDAGE_PROFILES;
 
     static {
@@ -111,6 +113,8 @@ public final class BGConfig {
         BANDAGE_SOAK = b.comment("A fully wrapped wound that still bleeds (or starts bleeding again) loosens the dressing to 0.5.",
                         "The wound can then be wrapped again right away.")
                 .define("bandageSoak", true);
+        BANDAGE_DEBUG = b.comment("Print every bandage step (target, wound progress, bleeding) to the healer's chat.")
+                .define("bandageDebug", false);
         BANDAGE_PROFILES = b.comment("Quality per dressing (registry path). Multiplies stop power AND capacity.")
                 .defineList("bandageProfiles", List.of(
                         "alginate=1.6",
@@ -150,6 +154,9 @@ public final class BGConfig {
         DEFIB_PITY = b.comment("Added to the restart chance for every failed shock on the same patient in a row.",
                         "Resets when the heart restarts. 0 disables it.")
                 .defineInRange("arrestPityStep", 0.15D, 0.0D, 1.0D);
+        DEFIB_TOLERANCE = b.comment("Manual defibrillator on fibrillation: chance = 1 - |power - 2 * fibrillation| / tolerance.",
+                        "Doomed itself uses 120. Larger values make the power dial more forgiving.")
+                .defineInRange("powerTolerance", 200.0D, 60.0D, 1000.0D);
         b.pop();
         SPEC = b.build();
     }
@@ -164,6 +171,7 @@ public final class BGConfig {
     public static float donateBloodFloor()    { return (float) (double) DONATE_FLOOR.get(); }
     public static float donateRbcMin()        { return (float) (double) DONATE_RBC.get(); }
     public static float defibArrestRestartChance() { return (float) (double) DEFIB_RESTART.get(); }
+    public static float defibPowerTolerance()      { return (float) (double) DEFIB_TOLERANCE.get(); }
     public static float defibArrestPityStep()      { return (float) (double) DEFIB_PITY.get(); }
     public static float donateLitres()        { return (float) (double) DONATE_LITRES.get(); }
     public static boolean cleanRefilledBag()  { return CLEAN_REFILL.get(); }
@@ -189,6 +197,7 @@ public final class BGConfig {
     public static float bandageFullWrapBonusUnits() { return (float) (double) BANDAGE_FULL_BONUS.get(); }
     public static float bandageQualityDefault()     { return (float) (double) BANDAGE_QUALITY_DEFAULT.get(); }
     public static float dressedResidualBleedUnits() { return (float) (double) DRESSED_RESIDUAL.get(); }
+    public static boolean bandageDebug()            { return BANDAGE_DEBUG.get(); }
     public static boolean bandageSoak()             { return BANDAGE_SOAK.get(); }
     public static List<String> bandageProfiles() {
         return BANDAGE_PROFILES.get().stream().map(Object::toString).collect(Collectors.toList());

@@ -1,3 +1,15 @@
+0.4.1 (network protocol 4, same as 0.4.0)
+
+Bandages
+- The dressing is no longer dropped to 0.5 in the middle of a wrapping session (that desynced the minigame from the wound for some starting progress values and made repeated wraps burn the bandage). It is dropped when a wrap is completed, or by the per-second check for wounds that nobody is wrapping right now.
+- A loosened dressing now always shows the "soaked" message; limb-level (reopen) bleeding under a wrapped wound counts from 0.25 units instead of the 4-unit seep limit.
+- New config bandageDebug (default false): prints every wrap step (target, wound progress, bleeding) in the healer's chat.
+
+Defibrillator
+- ECG: with fibrillation near 100 the trace faded to a flat line while BPM was still shown. The amplitude now never drops below 30%.
+- The charge sound is stopped when charging ends (target reached, charge toggled off, shock pressed, screen closed). The thud at the end of aedcharge.ogg (at 3.5 s) is part of the file.
+- Manual shock on fibrillation: tolerance of the power match raised from 120 to 200 (defibrillator.powerTolerance).
+
 0.4.0 (network protocol 4 - update server and clients together)
 
 Bandages

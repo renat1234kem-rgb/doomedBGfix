@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import ru.renat.doomedbgfix.config.BGConfig;
 import ru.renat.doomedbgfix.server.DefibTuning;
 import ru.renat.doomedbgfix.server.PatientRefresh;
 
@@ -23,6 +24,11 @@ public abstract class DefibServiceMixin {
     @ModifyConstant(method = "applyDefibShock", constant = @Constant(floatValue = 0.2f), remap = false)
     private static float bg$restartChance(float original) {
         return DefibTuning.restartChance();
+    }
+
+    @ModifyConstant(method = "attemptShockWithUnit", constant = @Constant(floatValue = 120.0f), remap = false)
+    private static float bg$powerTolerance(float original) {
+        return BGConfig.defibPowerTolerance();
     }
 
     @Inject(method = "applyDefibShock", at = @At("RETURN"), remap = false)

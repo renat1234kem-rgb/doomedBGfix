@@ -44,7 +44,7 @@ public final class EcgRenderer {
         float chaos = 0.5f * Mth.sin(tp * 0.31f) + 0.3f * Mth.sin(tp * 0.79f + 1.1f) + 0.2f * Mth.sin(tp * 1.93f + 2.3f);
         float w = Mth.clamp(fib / 90.0f, 0f, 1f);
         float v = normal * (1f - w) + chaos * w;
-        if (fib > 75.0f) v *= 1.0f - (fib - 75.0f) / 25.0f;
+        if (fib > 75.0f) v *= Math.max(0.3f, 1.0f - (fib - 75.0f) / 25.0f * 0.7f);
         return v;
     }
 }

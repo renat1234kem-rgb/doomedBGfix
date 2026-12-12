@@ -12,6 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import ru.renat.doomedbgfix.client.ChargeSound;
 import ru.renat.doomedbgfix.client.DefibLive;
 import ru.renat.doomedbgfix.client.PatientHolder;
 
@@ -32,6 +33,7 @@ public abstract class AedScreenMixin implements PatientHolder {
     @Inject(method = "renderDoomed", at = @At("HEAD"), remap = false)
     private void bg$pollPatient(GuiGraphics gg, float hx, float hy, float partialTick, CallbackInfo ci) {
         if (this.patient != null) DefibLive.poll(this.patientId);
+        ChargeSound.started();
     }
 
     @Inject(method = "fib", at = @At("RETURN"), cancellable = true, remap = false)
