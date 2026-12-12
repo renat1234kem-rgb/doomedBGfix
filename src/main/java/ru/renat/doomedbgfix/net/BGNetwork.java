@@ -12,7 +12,7 @@ import java.util.Optional;
 
 public final class BGNetwork {
 
-    private static final String PROTOCOL = "3";
+    private static final String PROTOCOL = "4";
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(DoomedBGFix.MODID, "cut"))
             .networkProtocolVersion(() -> PROTOCOL)
@@ -38,6 +38,10 @@ public final class BGNetwork {
                 S2COpenEyeCutPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(id++, S2CEyeCutStatePacket.class, S2CEyeCutStatePacket::encode, S2CEyeCutStatePacket::decode,
                 S2CEyeCutStatePacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(id++, C2SPatientRefreshPacket.class, C2SPatientRefreshPacket::encode, C2SPatientRefreshPacket::decode,
+                C2SPatientRefreshPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(id++, S2CPatientStatePacket.class, S2CPatientStatePacket::encode, S2CPatientStatePacket::decode,
+                S2CPatientStatePacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 
     public static void sendOpen(ServerPlayer player, S2COpenCutPacket packet) {
@@ -55,6 +59,12 @@ public final class BGNetwork {
     public static void sendEyeState(ServerPlayer player, S2CEyeCutStatePacket packet) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
     }
+
+    public static void sendPatientState(ServerPlayer player, S2CPatientStatePacket packet) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+    }
+
+    public static void sendPatientRefresh(int patientId) { CHANNEL.sendToServer(new C2SPatientRefreshPacket(patientId)); }
 
     public static void sendEyeWork(C2SEyeCutWorkPacket packet) { CHANNEL.sendToServer(packet); }
 

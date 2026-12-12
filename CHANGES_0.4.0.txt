@@ -1,0 +1,18 @@
+0.4.0 (network protocol 4 - update server and clients together)
+
+Bandages
+- A fully wrapped wound that still bleeds (or starts bleeding again) drops its dressing progress to 0.5 immediately, so it can be wrapped again without waiting. Config: bandageSoak. The soak timer (bandageSoakCapacity) is gone.
+- A second wrap continues from the wound's current progress (0.5 -> 1.0) with the matching share of bandageCapacityBase.
+
+Shrapnel removal minigame
+- The hand sprite is hidden. A crosshair is drawn exactly where the click/pull happens (before, it was drawn at the raw mouse position while the game used the lagged hand position).
+- With tweezers, a hand-less tweezers sprite (textures/gui/tweezers.png) follows the crosshair tip.
+
+Manual defibrillator and AED
+- The patient's state on the healer's screen was a frozen snapshot taken when the screen opened, so after a successful restart the monitor kept showing a flatline and "NO CONVERSION". The screen now refreshes every ~0.7 s and right after each shock.
+- AED: the client only advised a shock for fibrillation > 0, but a failed shock on an arrested heart sets fibrillation to 0, so the AED then said "No shock advised" forever. Cardiac arrest is now shockable.
+- Restart chance in arrest raised from 0.2 to 0.5 (config defibrillator.arrestRestartChance) and +0.15 for every failed shock in a row (arrestPityStep), reset on restart.
+- ECG: the QRS complex was narrower than a pixel at higher heart rates and flickered away; it is now wider and drawn with sub-sampling.
+- The ambient heartbeat of the player is muted while a defibrillator/AED screen is open, so charge and shock sounds are audible.
+
+Earlier in 0.3.4: bag duplication fix, translatable texts, cache cleanup, mixin defaultRequire=1, comments removed.

@@ -29,6 +29,8 @@ public final class CutTicker {
         CutSessions.forget(id);
         EyeCutSessions.forget(id);
         BandageRework.forget(id);
+        DefibTuning.forget(id);
+        PatientRefresh.forget(id);
     }
 
     @SubscribeEvent
@@ -36,5 +38,7 @@ public final class CutTicker {
         CutSessions.clear();
         EyeCutSessions.clear();
         BandageRework.clear();
+        DefibTuning.clear();
+        PatientRefresh.clear();
     }
 }

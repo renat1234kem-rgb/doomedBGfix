@@ -53,5 +53,5 @@
   "doomedbgfix.refill.low_volume": "Крови не хватает: осталось %s л, после забора %s л должно остаться %s л.",
   "doomedbgfix.refill.thin_blood": "Кровь слишком жидкая: эритроцитов %s%%, нужно %s%%.",
   "doomedbgfix.refill.done": "Пакет %s наполнен: %s мл. Взято у вас: %s л.",
-  "doomedbgfix.bandage.soaked": "Повязка промокла насквозь. Наложите новую."
+  "doomedbgfix.bandage.soaked": "Кровь пробивает повязку. Намотайте её заново."
 }

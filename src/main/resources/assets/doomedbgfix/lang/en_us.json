@@ -53,5 +53,5 @@
   "doomedbgfix.refill.low_volume": "Not enough blood: %s L left, need %s L to stay after drawing %s L.",
   "doomedbgfix.refill.thin_blood": "Blood too thin: %s%% RBC, need %s%%.",
   "doomedbgfix.refill.done": "Filled %s bag: %s ml. Drawn from you: %s L.",
-  "doomedbgfix.bandage.soaked": "The bandage has soaked through. Apply a fresh one."
+  "doomedbgfix.bandage.soaked": "Blood is soaking through the bandage. Wrap it again."
 }

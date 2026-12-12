@@ -40,7 +40,8 @@ public final class BGConfig {
     private static final ForgeConfigSpec.DoubleValue BANDAGE_QUALITY_DEFAULT;
     private static final ForgeConfigSpec.DoubleValue DRESSED_RESIDUAL;
     private static final ForgeConfigSpec.BooleanValue BANDAGE_SOAK;
-    private static final ForgeConfigSpec.DoubleValue BANDAGE_SOAK_CAPACITY;
+    private static final ForgeConfigSpec.DoubleValue DEFIB_RESTART;
+    private static final ForgeConfigSpec.DoubleValue DEFIB_PITY;
     private static final ForgeConfigSpec.ConfigValue<List<? extends String>> BANDAGE_PROFILES;
 
     static {
@@ -104,15 +105,12 @@ public final class BGConfig {
                 .defineInRange("bandageQualityDefault", 1.0D, 0.05D, 10.0D);
         DRESSED_RESIDUAL = b.comment("Seep under an already dressed wound, in bleed units.",
                         "At or below this value it clots to 0 once per second.",
-                        "Above it the dressing starts to soak through (see bandageSoak).",
+                        "Above it the dressing loosens (see bandageSoak).",
                         "4 units ~ 0.1 L/min. 0 disables clotting.")
                 .defineInRange("dressedResidualBleedUnits", 4.0D, 0.0D, 50.0D);
-        BANDAGE_SOAK = b.comment("A fully wrapped wound that keeps bleeding (or starts bleeding again) soaks the dressing.",
-                        "A soaked dressing is removed, so a new bandage can be applied.")
+        BANDAGE_SOAK = b.comment("A fully wrapped wound that still bleeds (or starts bleeding again) loosens the dressing to 0.5.",
+                        "The wound can then be wrapped again right away.")
                 .define("bandageSoak", true);
-        BANDAGE_SOAK_CAPACITY = b.comment("How much blood a quality-1.0 dressing absorbs before it soaks through.",
-                        "Measured in bleed units summed once per second: 20 units/s soak 80 in 4 seconds.")
-                .defineInRange("bandageSoakCapacity", 80.0D, 1.0D, 5000.0D);
         BANDAGE_PROFILES = b.comment("Quality per dressing (registry path). Multiplies stop power AND capacity.")
                 .defineList("bandageProfiles", List.of(
                         "alginate=1.6",
@@ -145,6 +143,14 @@ public final class BGConfig {
         CLEAN_REFILL = b.comment("Clear the 'used before' contamination flag on a refilled bag.")
                 .define("cleanRefilledBag", true);
         b.pop();
+        b.push("defibrillator");
+        DEFIB_RESTART = b.comment("Chance that a shock restarts a heart in cardiac arrest (manual defibrillator and AED).",
+                        "Doomed itself uses 0.2.")
+                .defineInRange("arrestRestartChance", 0.5D, 0.0D, 1.0D);
+        DEFIB_PITY = b.comment("Added to the restart chance for every failed shock on the same patient in a row.",
+                        "Resets when the heart restarts. 0 disables it.")
+                .defineInRange("arrestPityStep", 0.15D, 0.0D, 1.0D);
+        b.pop();
         SPEC = b.build();
     }
 
@@ -157,6 +163,8 @@ public final class BGConfig {
     public static boolean ownBloodDraw()      { return OWN_DRAW.get(); }
     public static float donateBloodFloor()    { return (float) (double) DONATE_FLOOR.get(); }
     public static float donateRbcMin()        { return (float) (double) DONATE_RBC.get(); }
+    public static float defibArrestRestartChance() { return (float) (double) DEFIB_RESTART.get(); }
+    public static float defibArrestPityStep()      { return (float) (double) DEFIB_PITY.get(); }
     public static float donateLitres()        { return (float) (double) DONATE_LITRES.get(); }
     public static boolean cleanRefilledBag()  { return CLEAN_REFILL.get(); }
     public static float workPerSecond()       { return (float) (double) WORK_PER_SECOND.get(); }
@@ -182,7 +190,6 @@ public final class BGConfig {
     public static float bandageQualityDefault()     { return (float) (double) BANDAGE_QUALITY_DEFAULT.get(); }
     public static float dressedResidualBleedUnits() { return (float) (double) DRESSED_RESIDUAL.get(); }
     public static boolean bandageSoak()             { return BANDAGE_SOAK.get(); }
-    public static float bandageSoakCapacity()       { return (float) (double) BANDAGE_SOAK_CAPACITY.get(); }
     public static List<String> bandageProfiles() {
         return BANDAGE_PROFILES.get().stream().map(Object::toString).collect(Collectors.toList());
     }

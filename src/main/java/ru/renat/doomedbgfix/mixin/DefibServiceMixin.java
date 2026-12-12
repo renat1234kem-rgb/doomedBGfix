@@ -1,0 +1,43 @@
+package ru.renat.doomedbgfix.mixin;
+
+import net.mattlives.doomedmatu.body.DefibService;
+import net.mattlives.doomedmatu.capability.DoomedData;
+import net.minecraft.server.level.ServerPlayer;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Constant;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyConstant;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import ru.renat.doomedbgfix.server.DefibTuning;
+import ru.renat.doomedbgfix.server.PatientRefresh;
+
+@Mixin(value = DefibService.class, remap = false)
+public abstract class DefibServiceMixin {
+
+    @Inject(method = "applyDefibShock", at = @At("HEAD"), remap = false)
+    private static void bg$shockBegin(ServerPlayer patient, DoomedData data, float chance, CallbackInfoReturnable<Object> cir) {
+        DefibTuning.begin(patient, data);
+    }
+
+    @ModifyConstant(method = "applyDefibShock", constant = @Constant(floatValue = 0.2f), remap = false)
+    private static float bg$restartChance(float original) {
+        return DefibTuning.restartChance();
+    }
+
+    @Inject(method = "applyDefibShock", at = @At("RETURN"), remap = false)
+    private static void bg$shockEnd(ServerPlayer patient, DoomedData data, float chance, CallbackInfoReturnable<Object> cir) {
+        DefibTuning.end(patient, data);
+    }
+
+    @Inject(method = "completeManualShock", at = @At("RETURN"), remap = false)
+    private static void bg$manualDone(ServerPlayer healer, ServerPlayer patient, int power, long token,
+                                      CallbackInfoReturnable<Boolean> cir) {
+        PatientRefresh.push(healer, patient);
+    }
+
+    @Inject(method = "completeAedShock", at = @At("RETURN"), remap = false)
+    private static void bg$aedDone(ServerPlayer healer, ServerPlayer patient, long token, CallbackInfoReturnable<Boolean> cir) {
+        PatientRefresh.push(healer, patient);
+    }
+}

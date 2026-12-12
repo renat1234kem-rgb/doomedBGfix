@@ -9,11 +9,16 @@
     "DrugServiceMixin",
     "CoopMedicalMixin",
     "CoopMedicalBandageMixin",
-    "CoopMedicalEyeMixin"
+    "CoopMedicalEyeMixin",
+    "DefibServiceMixin"
   ],
   "client": [
     "PuppetSpritesMixin",
-    "StatusPanelScreenMixin"
+    "StatusPanelScreenMixin",
+    "RemoveShrapnelScreenMixin",
+    "DefibScreenMixin",
+    "AedScreenMixin",
+    "DoomedAmbientAudioMixin"
   ],
   "injectors": {
     "defaultRequire": 1
