@@ -1,0 +1,5 @@
+Delete these files in your local repository (they are removed in this version):
+doomedbgfix-eye-v3.patch
+src/main/java/ru/renat/doomedbgfix/bag/BagSweeper.java
+src/main/java/ru/renat/doomedbgfix/mixin/WoundLedgerServiceBandageMixin.java
+src/main/java/ru/renat/doomedbgfix/mixin/RemoveShrapnelHandMixin.java   (only if you copied 0.4.2)

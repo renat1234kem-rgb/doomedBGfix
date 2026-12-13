@@ -5,24 +5,33 @@ import net.mattlives.doomedmatu.client.screen.DefibScreen;
 import net.mattlives.doomedmatu.registry.DoomedSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.sound.PlaySoundEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import ru.renat.doomedbgfix.DoomedBGFix;
 
+@Mod.EventBusSubscriber(modid = DoomedBGFix.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public final class ChargeSound {
 
-    private static boolean active;
+    private static SoundInstance tracked;
 
     private ChargeSound() {}
 
-    public static void started() {
-        active = true;
+    @SubscribeEvent
+    public static void onPlay(PlaySoundEvent event) {
+        SoundInstance sound = event.getSound();
+        if (sound != null && sound.getLocation().equals(DoomedSounds.AED_CHARGE.getId())) tracked = sound;
     }
 
     public static void stop() {
-        if (!active) return;
-        active = false;
-        Minecraft.getInstance().getSoundManager().stop(DoomedSounds.AED_CHARGE.getId(), null);
+        SoundInstance sound = tracked;
+        tracked = null;
+        if (sound != null) Minecraft.getInstance().getSoundManager().stop(sound);
     }
 
     public static void release(Screen current) {
-        if (active && !(current instanceof DefibScreen || current instanceof AedScreen)) stop();
+        if (tracked != null && !(current instanceof DefibScreen || current instanceof AedScreen)) stop();
     }
 }

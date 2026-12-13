@@ -1,3 +1,17 @@
+0.4.3
+
+Shrapnel / arrow extraction by hand (self-treatment)
+- Doomed's panel treats ANY held item it does not recognise (a flashlight, a weapon, a used syringe...) as "bare hand" and asks the server to open the minigame, but the server only accepted a completely empty hand or tweezers, and refused silently. Now the server accepts any held item for REMOVE_SHRAPNEL and EXTRACT_ARROW (CoopMedicalBareHandMixin). Dislocation reduction by hand has the same mismatch in Doomed and is not changed.
+- The shrapnel.handTolerance config added in 0.4.2 is removed again.
+
+0.4.2
+
+Defibrillator ECG (the real "no pulse" bug)
+- Doomed computes the trace scroll as (float) currentTimeMillis / 14 = ~1.3e11. A float has a precision of ~8192 there, so all ~300 columns of the trace get the very same value: the ECG is a flat line at a constant height, and it jumps to another height when the heart rate changes slightly (that is the "line turns down for a second"). 0.4.1 copied that bug; the scroll now uses currentTimeMillis modulo 1,000,000.
+
+Defibrillator charge sound
+- The charge sound instance is captured through Forge's PlaySoundEvent and stopped directly (the previous stop-by-name was not reliable).
+
 0.4.1 (network protocol 4, same as 0.4.0)
 
 Bandages

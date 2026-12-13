@@ -39,7 +39,6 @@ public abstract class DefibScreenMixin implements PatientHolder {
     @Inject(method = "renderDoomed", at = @At("HEAD"), remap = false)
     private void bg$pollPatient(GuiGraphics gg, float hx, float hy, float partialTick, CallbackInfo ci) {
         if (this.patient != null) DefibLive.poll(this.patientId);
-        if (this.charging && !this.bg$wasCharging) ChargeSound.started();
         if (!this.charging && this.bg$wasCharging) ChargeSound.stop();
         this.bg$wasCharging = this.charging;
     }

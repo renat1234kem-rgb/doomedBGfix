@@ -10,7 +10,8 @@
     "CoopMedicalMixin",
     "CoopMedicalBandageMixin",
     "CoopMedicalEyeMixin",
-    "DefibServiceMixin"
+    "DefibServiceMixin",
+    "CoopMedicalBareHandMixin"
   ],
   "client": [
     "PuppetSpritesMixin",

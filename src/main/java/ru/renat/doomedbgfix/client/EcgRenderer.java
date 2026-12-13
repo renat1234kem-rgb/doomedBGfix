@@ -5,6 +5,7 @@ import net.minecraft.util.Mth;
 
 public final class EcgRenderer {
 
+    private static final long SCROLL_WRAP_MS = 1_000_000L;
     private static final int SUBSAMPLES = 4;
     private static final int COLOR = 0x49DA6A;
 
@@ -12,7 +13,7 @@ public final class EcgRenderer {
 
     public static void draw(GuiGraphics gg, int x0, int baseY, int width, int amp,
                             boolean arrest, float fib, float hr, long now) {
-        float scroll = now / 14.0f;
+        float scroll = (now % SCROLL_WRAP_MS) / 14.0f;
         float beatPx = Mth.clamp(2200.0f / Math.max(40.0f, hr), 16.0f, 52.0f);
         int prev = baseY;
         for (int i = 0; i < width; i++) {
