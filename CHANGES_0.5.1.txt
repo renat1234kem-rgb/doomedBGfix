@@ -1,3 +1,8 @@
+0.5.1
+
+- The right-click limb menu and the medicine bar were switched off in the diagnostic ("triage console", 720x400) health panel; they now work there too.
+- New config medicineBar.diagnosticX / diagnosticY (default 524 / 252 in the 720x400 space, i.e. the empty part of the right column). The hover name of the item is drawn under the bar.
+
 0.5.0 (network protocol 5 - update server and clients together)
 
 Chemistry machines

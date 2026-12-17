@@ -5,7 +5,6 @@ import net.mattlives.doomedmatu.body.CoopTreatmentType;
 import net.mattlives.doomedmatu.body.TreatmentKind;
 import net.mattlives.doomedmatu.client.screen.DirectPressureScreen;
 import net.mattlives.doomedmatu.client.screen.DoomedScreen;
-import net.mattlives.doomedmatu.client.screen.DoomedUiTheme;
 import net.mattlives.doomedmatu.client.screen.StatusPanelScreen;
 import net.mattlives.doomedmatu.network.DoomedNetwork;
 import net.minecraft.client.gui.GuiGraphics;
@@ -62,7 +61,6 @@ public abstract class StatusPanelScreenMenuMixin {
 
     @Inject(method = "doMouseClicked", at = @At("HEAD"), cancellable = true, remap = false)
     private void bg$click(double hx, double hy, int button, CallbackInfoReturnable<Boolean> cir) {
-        if (DoomedUiTheme.diagnostic()) return;
         int w = ((DoomedScreen) (Object) this).width;
         int h = ((DoomedScreen) (Object) this).height;
 
@@ -105,7 +103,6 @@ public abstract class StatusPanelScreenMenuMixin {
 
     @Inject(method = "renderDoomed", at = @At("RETURN"), remap = false)
     private void bg$draw(GuiGraphics gg, float hx, float hy, float partialTick, CallbackInfo ci) {
-        if (DoomedUiTheme.diagnostic()) return;
         int w = ((DoomedScreen) (Object) this).width;
         int h = ((DoomedScreen) (Object) this).height;
         if (BGConfig.medicineBarEnabled()) {

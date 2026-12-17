@@ -1,5 +1,6 @@
 package ru.renat.doomedbgfix.client;
 
+import net.mattlives.doomedmatu.client.screen.DoomedUiTheme;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -31,12 +32,12 @@ public final class MedicineBar {
     private long lastScan;
 
     private int originX(int screenW) {
-        int x = BGConfig.medicineBarX();
+        int x = DoomedUiTheme.diagnostic() ? BGConfig.medicineBarDiagnosticX() : BGConfig.medicineBarX();
         return x >= 0 ? x : screenW + x;
     }
 
     private int originY(int screenH) {
-        int y = BGConfig.medicineBarY();
+        int y = DoomedUiTheme.diagnostic() ? BGConfig.medicineBarDiagnosticY() : BGConfig.medicineBarY();
         return y >= 0 ? y : screenH + y;
     }
 
@@ -103,7 +104,7 @@ public final class MedicineBar {
             Component name = hovered.bagSlot() >= 0
                     ? Component.translatable("doomedbgfix.medbar.in_bag", hovered.stack().getHoverName())
                     : hovered.stack().getHoverName();
-            g.drawString(font, name, x, y - 11, 0xFFE6F0E6, false);
+            g.drawString(font, name, x, y + CELL + 3, 0xFFE6F0E6, false);
         }
     }
 
