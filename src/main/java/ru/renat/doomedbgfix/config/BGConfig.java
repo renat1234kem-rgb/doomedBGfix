@@ -44,6 +44,9 @@ public final class BGConfig {
     private static final ForgeConfigSpec.DoubleValue DEFIB_RESTART;
     private static final ForgeConfigSpec.DoubleValue DEFIB_PITY;
     private static final ForgeConfigSpec.DoubleValue DEFIB_TOLERANCE;
+    private static final ForgeConfigSpec.BooleanValue MED_BAR;
+    private static final ForgeConfigSpec.IntValue MED_BAR_X;
+    private static final ForgeConfigSpec.IntValue MED_BAR_Y;
     private static final ForgeConfigSpec.ConfigValue<List<? extends String>> BANDAGE_PROFILES;
 
     static {
@@ -158,6 +161,14 @@ public final class BGConfig {
                         "Doomed itself uses 120. Larger values make the power dial more forgiving.")
                 .defineInRange("powerTolerance", 200.0D, 60.0D, 1000.0D);
         b.pop();
+        b.push("medicineBar");
+        MED_BAR = b.comment("Show the quick medicine bar in the health panel (items from inventory, backpacks and medkits).")
+                .define("enabled", true);
+        MED_BAR_X = b.comment("Left edge of the bar in the 480x270 panel space. Negative values count from the right edge.")
+                .defineInRange("x", 20, -480, 480);
+        MED_BAR_Y = b.comment("Top edge of the bar in the 480x270 panel space. Negative values count from the bottom edge.")
+                .defineInRange("y", -46, -270, 270);
+        b.pop();
         SPEC = b.build();
     }
 
@@ -171,6 +182,9 @@ public final class BGConfig {
     public static float donateBloodFloor()    { return (float) (double) DONATE_FLOOR.get(); }
     public static float donateRbcMin()        { return (float) (double) DONATE_RBC.get(); }
     public static float defibArrestRestartChance() { return (float) (double) DEFIB_RESTART.get(); }
+    public static boolean medicineBarEnabled()     { return MED_BAR.get(); }
+    public static int medicineBarX()               { return MED_BAR_X.get(); }
+    public static int medicineBarY()               { return MED_BAR_Y.get(); }
     public static float defibPowerTolerance()      { return (float) (double) DEFIB_TOLERANCE.get(); }
     public static float defibArrestPityStep()      { return (float) (double) DEFIB_PITY.get(); }
     public static float donateLitres()        { return (float) (double) DONATE_LITRES.get(); }

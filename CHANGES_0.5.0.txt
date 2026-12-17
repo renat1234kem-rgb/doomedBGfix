@@ -1,3 +1,14 @@
+0.5.0 (network protocol 5 - update server and clients together)
+
+Chemistry machines
+- A panel above the machine GUI shows: potential max purity (limited by recipe, flask ceiling and input quality), sterility and the microbial-purity penalty it causes, explosion and fire chance per second and per batch (from the active recipe, heat tier and nearby open flame, using Doomed's own formulas), and for flask machines the flask condition, ceiling and wear per batch.
+- The flask ceiling in Doomed is 60 + 40 * condition / 100, and each batch wears the condition by 4, so the ceiling drops about 1.6 per batch (not 4).
+
+Health panel
+- Right click on a limb opens a menu of the actions possible right now (remove tourniquet / splint, reduce dislocation, pull arrow, remove shrapnel, apply pressure). Any of them can be chosen regardless of Doomed's fixed priority (dislocation before arrow before shrapnel before pressure).
+- Reducing a dislocation by hand now also works with any item in hand (same server-side fix as shrapnel/arrow in 0.4.3).
+- Medicine bar (5 slots with arrows): medical items from the inventory and from bags/medkits (anything exposing an item handler). A click takes the item into the main hand; items inside a bag go through a new C2STakeFromBag packet. Config medicineBar.enabled / x / y (480x270 panel space, negative = from right/bottom).
+
 0.4.3
 
 Shrapnel / arrow extraction by hand (self-treatment)

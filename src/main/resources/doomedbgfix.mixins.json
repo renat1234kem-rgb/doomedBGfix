@@ -19,7 +19,9 @@
     "RemoveShrapnelScreenMixin",
     "DefibScreenMixin",
     "AedScreenMixin",
-    "DoomedAmbientAudioMixin"
+    "DoomedAmbientAudioMixin",
+    "MachineScreenMixin",
+    "StatusPanelScreenMenuMixin"
   ],
   "injectors": {
     "defaultRequire": 1

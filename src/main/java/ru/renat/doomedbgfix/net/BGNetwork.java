@@ -12,7 +12,7 @@ import java.util.Optional;
 
 public final class BGNetwork {
 
-    private static final String PROTOCOL = "4";
+    private static final String PROTOCOL = "5";
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(DoomedBGFix.MODID, "cut"))
             .networkProtocolVersion(() -> PROTOCOL)
@@ -42,6 +42,8 @@ public final class BGNetwork {
                 C2SPatientRefreshPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(id++, S2CPatientStatePacket.class, S2CPatientStatePacket::encode, S2CPatientStatePacket::decode,
                 S2CPatientStatePacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(id++, C2STakeFromBagPacket.class, C2STakeFromBagPacket::encode, C2STakeFromBagPacket::decode,
+                C2STakeFromBagPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
     }
 
     public static void sendOpen(ServerPlayer player, S2COpenCutPacket packet) {
@@ -63,6 +65,8 @@ public final class BGNetwork {
     public static void sendPatientState(ServerPlayer player, S2CPatientStatePacket packet) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
     }
+
+    public static void sendTakeFromBag(int bagSlot, int nestedSlot) { CHANNEL.sendToServer(new C2STakeFromBagPacket(bagSlot, nestedSlot)); }
 
     public static void sendPatientRefresh(int patientId) { CHANNEL.sendToServer(new C2SPatientRefreshPacket(patientId)); }
 

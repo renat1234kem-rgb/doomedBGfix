@@ -31,6 +31,11 @@ public abstract class CoopMedicalBareHandMixin {
     }
 
     @Shadow(remap = false)
+    private static boolean dislocationTarget(DoomedData data, BodyPart part) {
+        throw new AssertionError();
+    }
+
+    @Shadow(remap = false)
     private static boolean arrowTarget(DoomedData data, BodyPart part) {
         throw new AssertionError();
     }
@@ -38,15 +43,21 @@ public abstract class CoopMedicalBareHandMixin {
     @Inject(method = "beginSelfTreatment", at = @At("HEAD"), cancellable = true, remap = false)
     private static void bg$anyHeldItemCountsAsBareHand(ServerPlayer player, CoopTreatmentType type, BodyPart part,
                                                        boolean forceInteractive, CallbackInfoReturnable<Boolean> cir) {
-        if (type != CoopTreatmentType.REMOVE_SHRAPNEL && type != CoopTreatmentType.EXTRACT_ARROW) return;
+        if (type != CoopTreatmentType.REMOVE_SHRAPNEL && type != CoopTreatmentType.EXTRACT_ARROW
+                && type != CoopTreatmentType.DISLOC_BARE) return;
         ItemStack held = player.getMainHandItem();
         if (held.isEmpty() || held.is(DoomedItems.TWEEZERS.get())) return;
 
         DoomedData data = CutBridge.data(player);
         if (data == null || !data.isActive() || !CoopMedical.canSelfTreat(player)) return;
-        boolean valid = type == CoopTreatmentType.REMOVE_SHRAPNEL
-                ? shrapnelTarget(data, part) && TreatmentService.canRemoveShrapnelAtPain(data.getLimb(part).getPain())
-                : arrowTarget(data, part);
+        boolean valid;
+        if (type == CoopTreatmentType.REMOVE_SHRAPNEL) {
+            valid = shrapnelTarget(data, part) && TreatmentService.canRemoveShrapnelAtPain(data.getLimb(part).getPain());
+        } else if (type == CoopTreatmentType.EXTRACT_ARROW) {
+            valid = arrowTarget(data, part);
+        } else {
+            valid = dislocationTarget(data, part);
+        }
         if (valid) cir.setReturnValue(openMinigame(player, player, data, type, part, DrugType.OPIUM, forceInteractive));
     }
 }
