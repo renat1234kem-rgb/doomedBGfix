@@ -7,6 +7,7 @@ import net.mattlives.doomedmatu.client.screen.DirectPressureScreen;
 import net.mattlives.doomedmatu.client.screen.DoomedScreen;
 import net.mattlives.doomedmatu.client.screen.StatusPanelScreen;
 import net.mattlives.doomedmatu.network.DoomedNetwork;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
@@ -18,6 +19,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import ru.renat.doomedbgfix.client.LimbMenu;
 import ru.renat.doomedbgfix.client.MedicineBar;
+import ru.renat.doomedbgfix.client.Reticle;
 import ru.renat.doomedbgfix.config.BGConfig;
 
 import java.util.List;
@@ -51,6 +53,14 @@ public abstract class StatusPanelScreenMenuMixin {
     @Shadow(remap = false)
     private static boolean isSpinalRegion(BodyPart part) {
         throw new AssertionError();
+    }
+
+    protected boolean showHand() {
+        return !BGConfig.hideHandInStatusPanel();
+    }
+
+    protected boolean showCursor() {
+        return !BGConfig.hideHandInStatusPanel();
     }
 
     @Unique
@@ -103,6 +113,7 @@ public abstract class StatusPanelScreenMenuMixin {
 
     @Inject(method = "renderDoomed", at = @At("RETURN"), remap = false)
     private void bg$draw(GuiGraphics gg, float hx, float hy, float partialTick, CallbackInfo ci) {
+        if (Minecraft.getInstance().screen != (Object) this) return;
         int w = ((DoomedScreen) (Object) this).width;
         int h = ((DoomedScreen) (Object) this).height;
         if (BGConfig.medicineBarEnabled()) {
@@ -110,6 +121,7 @@ public abstract class StatusPanelScreenMenuMixin {
             bg$bar.render(gg, w, h, hx, hy);
         }
         if (bg$menu != null) bg$menu.render(gg, hx, hy);
+        if (BGConfig.hideHandInStatusPanel()) Reticle.draw(gg, Math.round(hx), Math.round(hy));
     }
 
     @Unique

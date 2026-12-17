@@ -1,3 +1,9 @@
+0.5.2
+
+- The medicine bar and the limb menu are drawn only while the health panel itself is the open screen, not under minigame overlays (defibrillator, pressure, etc.).
+- Medicine bar: configurable length, medicineBar.slots (default 8; the diagnostic panel's right column fits 8), diagnosticX default 520.
+- The hand sprite is hidden in the health panel; only a crosshair at the real click point is shown (config healthPanel.hideHand, default true). Minigames still show the hand.
+
 0.5.1
 
 - The right-click limb menu and the medicine bar were switched off in the diagnostic ("triage console", 720x400) health panel; they now work there too.

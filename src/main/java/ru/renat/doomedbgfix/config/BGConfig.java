@@ -49,6 +49,8 @@ public final class BGConfig {
     private static final ForgeConfigSpec.IntValue MED_BAR_Y;
     private static final ForgeConfigSpec.IntValue MED_BAR_DX;
     private static final ForgeConfigSpec.IntValue MED_BAR_DY;
+    private static final ForgeConfigSpec.IntValue MED_BAR_SLOTS;
+    private static final ForgeConfigSpec.BooleanValue HIDE_HAND;
     private static final ForgeConfigSpec.ConfigValue<List<? extends String>> BANDAGE_PROFILES;
 
     static {
@@ -171,9 +173,15 @@ public final class BGConfig {
         MED_BAR_Y = b.comment("Top edge of the bar in the 480x270 panel space. Negative values count from the bottom edge.")
                 .defineInRange("y", -46, -270, 270);
         MED_BAR_DX = b.comment("Same as x, for the diagnostic (three column) panel, whose space is 720x400.")
-                .defineInRange("diagnosticX", 524, -720, 720);
+                .defineInRange("diagnosticX", 520, -720, 720);
+        MED_BAR_SLOTS = b.comment("Number of visible slots in the medicine bar (the diagnostic panel fits 8).")
+                .defineInRange("slots", 8, 3, 14);
         MED_BAR_DY = b.comment("Same as y, for the diagnostic (three column) panel, whose space is 720x400.")
                 .defineInRange("diagnosticY", 252, -400, 400);
+        b.pop();
+        b.push("healthPanel");
+        HIDE_HAND = b.comment("Hide the hand sprite in the health panel and show only a crosshair. The hand stays in minigames.")
+                .define("hideHand", true);
         b.pop();
         SPEC = b.build();
     }
@@ -191,6 +199,8 @@ public final class BGConfig {
     public static boolean medicineBarEnabled()     { return MED_BAR.get(); }
     public static int medicineBarX()               { return MED_BAR_X.get(); }
     public static int medicineBarY()               { return MED_BAR_Y.get(); }
+    public static int medicineBarSlots()           { return MED_BAR_SLOTS.get(); }
+    public static boolean hideHandInStatusPanel() { return HIDE_HAND.get(); }
     public static int medicineBarDiagnosticX()     { return MED_BAR_DX.get(); }
     public static int medicineBarDiagnosticY()     { return MED_BAR_DY.get(); }
     public static float defibPowerTolerance()      { return (float) (double) DEFIB_TOLERANCE.get(); }

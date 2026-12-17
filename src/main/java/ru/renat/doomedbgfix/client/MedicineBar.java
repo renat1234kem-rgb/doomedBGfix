@@ -20,7 +20,6 @@ import java.util.List;
 
 public final class MedicineBar {
 
-    private static final int SLOTS = 5;
     private static final int CELL = 20;
     private static final int ARROW = 10;
     private static final long SCAN_MS = 400L;
@@ -30,6 +29,10 @@ public final class MedicineBar {
     private final List<Source> items = new ArrayList<>();
     private int scroll;
     private long lastScan;
+
+    private static int slots() {
+        return BGConfig.medicineBarSlots();
+    }
 
     private int originX(int screenW) {
         int x = DoomedUiTheme.diagnostic() ? BGConfig.medicineBarDiagnosticX() : BGConfig.medicineBarX();
@@ -62,7 +65,7 @@ public final class MedicineBar {
                 }
             });
         }
-        scroll = Math.max(0, Math.min(scroll, Math.max(0, items.size() - SLOTS)));
+        scroll = Math.max(0, Math.min(scroll, Math.max(0, items.size() - slots())));
     }
 
     public void render(GuiGraphics g, int screenW, int screenH, double hx, double hy) {
@@ -74,15 +77,15 @@ public final class MedicineBar {
         Font font = mc.font;
         int x = originX(screenW);
         int y = originY(screenH);
-        int width = ARROW * 2 + SLOTS * CELL;
+        int width = ARROW * 2 + slots() * CELL;
         g.fill(x - 1, y - 1, x + width + 1, y + CELL + 1, 0xFF3A5A40);
         g.fill(x, y, x + width, y + CELL, 0xE0101820);
         g.drawString(font, "<", x + 3, y + 6, scroll > 0 ? 0xFFE6F0E6 : 0xFF555F55, false);
-        g.drawString(font, ">", x + width - ARROW + 3, y + 6, scroll + SLOTS < items.size() ? 0xFFE6F0E6 : 0xFF555F55, false);
+        g.drawString(font, ">", x + width - ARROW + 3, y + 6, scroll + slots() < items.size() ? 0xFFE6F0E6 : 0xFF555F55, false);
 
         ItemStack held = player.getMainHandItem();
         Source hovered = null;
-        for (int i = 0; i < SLOTS; i++) {
+        for (int i = 0; i < slots(); i++) {
             int idx = scroll + i;
             int cx = x + ARROW + i * CELL;
             if (idx >= items.size()) break;
@@ -111,7 +114,7 @@ public final class MedicineBar {
     public boolean click(double hx, double hy, int screenW, int screenH) {
         int x = originX(screenW);
         int y = originY(screenH);
-        int width = ARROW * 2 + SLOTS * CELL;
+        int width = ARROW * 2 + slots() * CELL;
         if (hx < x || hx >= x + width || hy < y || hy >= y + CELL) return false;
 
         if (hx < x + ARROW) {
@@ -119,7 +122,7 @@ public final class MedicineBar {
             return true;
         }
         if (hx >= x + width - ARROW) {
-            scroll = Math.min(Math.max(0, items.size() - SLOTS), scroll + 1);
+            scroll = Math.min(Math.max(0, items.size() - slots()), scroll + 1);
             return true;
         }
         int idx = scroll + (int) ((hx - x - ARROW) / CELL);
