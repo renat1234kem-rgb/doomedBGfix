@@ -44,6 +44,11 @@ public final class BGConfig {
     private static final ForgeConfigSpec.DoubleValue DEFIB_RESTART;
     private static final ForgeConfigSpec.DoubleValue DEFIB_PITY;
     private static final ForgeConfigSpec.DoubleValue DEFIB_TOLERANCE;
+    private static final ForgeConfigSpec.BooleanValue HEALTHY_SHOCK;
+    private static final ForgeConfigSpec.DoubleValue HEALTHY_ARREST_BASE;
+    private static final ForgeConfigSpec.DoubleValue HEALTHY_ARREST_PER_100J;
+    private static final ForgeConfigSpec.BooleanValue LIGHTER;
+    private static final ForgeConfigSpec.BooleanValue LIGHTER;
     private static final ForgeConfigSpec.BooleanValue MED_BAR;
     private static final ForgeConfigSpec.IntValue MED_BAR_X;
     private static final ForgeConfigSpec.IntValue MED_BAR_Y;
@@ -153,6 +158,8 @@ public final class BGConfig {
                 .defineInRange("donateLitres", 0.75D, 0.1D, 1.5D);
         CLEAN_REFILL = b.comment("Clear the 'used before' contamination flag on a refilled bag.")
                 .define("cleanRefilledBag", true);
+        LIGHTER = b.comment("Lighter in one hand and a used syringe, blood bag needle or IV bag in the other: right click to heat the needle clean (costs 1 lighter durability).")
+                .define("lighterSterilize", true);
         b.pop();
         b.push("defibrillator");
         DEFIB_RESTART = b.comment("Chance that a shock restarts a heart in cardiac arrest (manual defibrillator and AED).",
@@ -164,6 +171,12 @@ public final class BGConfig {
         DEFIB_TOLERANCE = b.comment("Manual defibrillator on fibrillation: chance = 1 - |power - 2 * fibrillation| / tolerance.",
                         "Doomed itself uses 120. Larger values make the power dial more forgiving.")
                 .defineInRange("powerTolerance", 200.0D, 60.0D, 1000.0D);
+        HEALTHY_SHOCK = b.comment("Manual defibrillator on a healthy heart (no arrest, no fibrillation) stops it briefly, drops the pressure and burns the chest, as in Casualties: Unknown. false = Doomed's 'no arrhythmia' refusal.")
+                .define("healthyShock", true);
+        HEALTHY_ARREST_BASE = b.comment("Seconds of cardiac arrest after a shock on a healthy heart (base).")
+                .defineInRange("healthyShockArrestSeconds", 3.0D, 0.5D, 60.0D);
+        HEALTHY_ARREST_PER_100J = b.comment("Extra seconds of arrest per 100 J of the shock.")
+                .defineInRange("healthyShockArrestPer100J", 3.0D, 0.0D, 60.0D);
         b.pop();
         b.push("medicineBar");
         MED_BAR = b.comment("Show the quick medicine bar in the health panel (items from inventory, backpacks and medkits).")
@@ -174,8 +187,8 @@ public final class BGConfig {
                 .defineInRange("y", -46, -270, 270);
         MED_BAR_DX = b.comment("Same as x, for the diagnostic (three column) panel, whose space is 720x400.")
                 .defineInRange("diagnosticX", 520, -720, 720);
-        MED_BAR_SLOTS = b.comment("Number of visible slots in the medicine bar (the diagnostic panel fits 8).")
-                .defineInRange("slots", 8, 3, 14);
+        MED_BAR_SLOTS = b.comment("Number of visible slots in the medicine bar (default 7: 8 slightly overflows the diagnostic panel).")
+                .defineInRange("slots", 7, 3, 14);
         MED_BAR_DY = b.comment("Same as y, for the diagnostic (three column) panel, whose space is 720x400.")
                 .defineInRange("diagnosticY", 252, -400, 400);
         b.pop();
@@ -196,6 +209,10 @@ public final class BGConfig {
     public static float donateBloodFloor()    { return (float) (double) DONATE_FLOOR.get(); }
     public static float donateRbcMin()        { return (float) (double) DONATE_RBC.get(); }
     public static float defibArrestRestartChance() { return (float) (double) DEFIB_RESTART.get(); }
+    public static boolean healthyShockEnabled()    { return HEALTHY_SHOCK.get(); }
+    public static float healthyShockArrestSeconds() { return (float) (double) HEALTHY_ARREST_BASE.get(); }
+    public static float healthyShockArrestPer100J() { return (float) (double) HEALTHY_ARREST_PER_100J.get(); }
+    public static boolean lighterSterilize()       { return LIGHTER.get(); }
     public static boolean medicineBarEnabled()     { return MED_BAR.get(); }
     public static int medicineBarX()               { return MED_BAR_X.get(); }
     public static int medicineBarY()               { return MED_BAR_Y.get(); }

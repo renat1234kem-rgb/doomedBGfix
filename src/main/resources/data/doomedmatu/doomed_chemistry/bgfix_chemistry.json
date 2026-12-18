@@ -1,0 +1,1410 @@
+{
+ "recipes": [
+  {
+   "machine": "EVAPORATOR",
+   "input_items": [
+    {
+     "item": "doomedmatu:internalorgans",
+     "count": 2
+    },
+    {
+     "item": "doomedmatu:reagent_acid"
+    }
+   ],
+   "input_fluid": "doomedmatu:ethanol",
+   "input_fluid_tag": "doomedmatu:industrial_ethanol",
+   "external_fluid_quality": 70,
+   "external_fluid_chemical": 15,
+   "input_mb": 300,
+   "output_items": [
+    {
+     "item": "doomedbgfix:organ_extract"
+    }
+   ],
+   "fe": 2200,
+   "ticks": 300,
+   "hazards": {
+    "fume": 2.5,
+    "flammable": true,
+    "corrosive": 1
+   }
+  },
+  {
+   "machine": "RECRYSTALLIZER",
+   "input_items": [
+    {
+     "item": "doomedmatu:bloodsac",
+     "count": 2
+    },
+    {
+     "item": "doomedmatu:refined_salt"
+    }
+   ],
+   "output_items": [
+    {
+     "item": "doomedbgfix:serum_concentrate"
+    }
+   ],
+   "fe": 1500,
+   "ticks": 240,
+   "hazards": {
+    "fume": 0.5
+   }
+  },
+  {
+   "machine": "RECRYSTALLIZER",
+   "input_items": [
+    {
+     "item": "doomedbgfix:organ_extract"
+    },
+    {
+     "item": "doomedmatu:reagent_solvent"
+    }
+   ],
+   "output_items": [
+    {
+     "item": "doomedbgfix:peptide_isolate"
+    }
+   ],
+   "fe": 2600,
+   "ticks": 300,
+   "hazards": {
+    "fume": 1.5,
+    "flammable": true
+   }
+  },
+  {
+   "machine": "EVAPORATOR",
+   "input_items": [
+    {
+     "item": "doomedmatu:aloe_gel"
+    },
+    {
+     "item": "doomedmatu:rendered_fat"
+    }
+   ],
+   "input_fluid": "minecraft:water",
+   "input_mb": 200,
+   "output_fluid": "doomedmatu:reliefcream",
+   "output_mb": 200,
+   "purity": 48,
+   "fe": 700,
+   "ticks": 140,
+   "hazards": {
+    "fume": 0.5
+   }
+  },
+  {
+   "machine": "EVAPORATOR",
+   "input_items": [
+    {
+     "item": "doomedmatu:aloe_gel",
+     "count": 2
+    },
+    {
+     "item": "doomedmatu:bittermoss_pulp"
+    }
+   ],
+   "input_fluid": "doomedmatu:distilled_water",
+   "input_mb": 200,
+   "output_fluid": "doomedmatu:reliefcream",
+   "output_mb": 200,
+   "purity": 88,
+   "fe": 900,
+   "ticks": 200,
+   "hazards": {
+    "fume": 0.25
+   }
+  },
+  {
+   "machine": "EVAPORATOR",
+   "input_items": [
+    {
+     "item": "minecraft:slime_ball",
+     "count": 2
+    },
+    {
+     "item": "doomedmatu:reagent_acid"
+    }
+   ],
+   "input_fluid": "doomedmatu:ethanol",
+   "input_fluid_tag": "doomedmatu:industrial_ethanol",
+   "external_fluid_quality": 70,
+   "external_fluid_chemical": 15,
+   "input_mb": 300,
+   "output_fluid": "doomedmatu:woundglue",
+   "output_mb": 150,
+   "purity": 52,
+   "fe": 1800,
+   "ticks": 260,
+   "hazards": {
+    "fume": 2.5,
+    "flammable": true,
+    "corrosive": 1
+   }
+  },
+  {
+   "machine": "EVAPORATOR",
+   "input_items": [
+    {
+     "item": "minecraft:slime_ball",
+     "count": 2
+    },
+    {
+     "item": "doomedmatu:reagent_acetyl"
+    }
+   ],
+   "input_fluid": "doomedmatu:ethanol",
+   "input_fluid_tag": "doomedmatu:industrial_ethanol",
+   "external_fluid_quality": 70,
+   "external_fluid_chemical": 15,
+   "input_mb": 300,
+   "output_fluid": "doomedmatu:woundglue",
+   "output_mb": 100,
+   "purity": 86,
+   "fe": 2400,
+   "ticks": 320,
+   "hazards": {
+    "fume": 2.5,
+    "flammable": true,
+    "corrosive": 1
+   }
+  },
+  {
+   "machine": "EVAPORATOR",
+   "input_items": [
+    {
+     "item": "minecraft:feather",
+     "count": 3
+    },
+    {
+     "item": "doomedmatu:wood_ash"
+    }
+   ],
+   "input_fluid": "minecraft:water",
+   "input_mb": 300,
+   "output_fluid": "doomedmatu:keratinbooster",
+   "output_mb": 150,
+   "purity": 44,
+   "fe": 800,
+   "ticks": 160,
+   "hazards": {
+    "fume": 1.0
+   }
+  },
+  {
+   "machine": "EVAPORATOR",
+   "input_items": [
+    {
+     "item": "minecraft:feather",
+     "count": 4
+    },
+    {
+     "item": "doomedmatu:reagent_base"
+    }
+   ],
+   "input_fluid": "doomedmatu:distilled_water",
+   "input_mb": 300,
+   "output_fluid": "doomedmatu:keratinbooster",
+   "output_mb": 100,
+   "purity": 84,
+   "fe": 1200,
+   "ticks": 220,
+   "hazards": {
+    "fume": 1.0,
+    "flammable": false,
+    "corrosive": 1
+   }
+  },
+  {
+   "machine": "SLAKING_VAT",
+   "input_items": [
+    {
+     "item": "doomedmatu:iodine"
+    },
+    {
+     "item": "doomedmatu:reagent_base"
+    }
+   ],
+   "input_fluid": "minecraft:water",
+   "input_mb": 500,
+   "output_fluid": "doomedmatu:biochem",
+   "output_mb": 150,
+   "purity": 46,
+   "fe": 1800,
+   "ticks": 240,
+   "hazards": {
+    "fume": 2.0,
+    "corrosive": 2
+   }
+  },
+  {
+   "machine": "SLAKING_VAT",
+   "input_items": [
+    {
+     "item": "doomedmatu:iodine"
+    },
+    {
+     "item": "doomedmatu:electrolyte_salts"
+    }
+   ],
+   "input_fluid": "doomedmatu:distilled_water",
+   "input_mb": 500,
+   "output_fluid": "doomedmatu:biochem",
+   "output_mb": 100,
+   "purity": 84,
+   "fe": 2600,
+   "ticks": 320,
+   "hazards": {
+    "fume": 2.0,
+    "corrosive": 2
+   }
+  },
+  {
+   "machine": "RECRYSTALLIZER",
+   "input_items": [
+    {
+     "item": "doomedmatu:iodine"
+    },
+    {
+     "item": "doomedmatu:electrolyte_salts"
+    }
+   ],
+   "output_items": [
+    {
+     "item": "doomedmatu:antirad",
+     "count": 2
+    }
+   ],
+   "fe": 1400,
+   "ticks": 220,
+   "hazards": {
+    "fume": 0.5
+   }
+  },
+  {
+   "machine": "RECRYSTALLIZER",
+   "input_items": [
+    {
+     "item": "doomedmatu:reagent_base"
+    },
+    {
+     "item": "doomedmatu:refined_salt"
+    }
+   ],
+   "output_items": [
+    {
+     "item": "doomedmatu:revivol",
+     "count": 2
+    }
+   ],
+   "fe": 900,
+   "ticks": 160,
+   "hazards": {
+    "fume": 1.5,
+    "flammable": false,
+    "corrosive": 1
+   }
+  },
+  {
+   "machine": "RECRYSTALLIZER",
+   "input_items": [
+    {
+     "item": "doomedmatu:crude_morphine"
+    },
+    {
+     "item": "doomedmatu:feverbell_powder"
+    }
+   ],
+   "output_items": [
+    {
+     "item": "doomedmatu:painkillers",
+     "count": 2
+    }
+   ],
+   "fe": 1600,
+   "ticks": 220,
+   "hazards": {
+    "fume": 0.5
+   }
+  },
+  {
+   "machine": "RECRYSTALLIZER",
+   "input_items": [
+    {
+     "item": "doomedmatu:morphine_solid"
+    },
+    {
+     "item": "doomedmatu:nocifen"
+    }
+   ],
+   "output_items": [
+    {
+     "item": "doomedmatu:painkillers",
+     "count": 4
+    }
+   ],
+   "fe": 2600,
+   "ticks": 300,
+   "hazards": {
+    "fume": 0.5
+   }
+  },
+  {
+   "machine": "RECRYSTALLIZER",
+   "input_items": [
+    {
+     "item": "doomedmatu:cephalosporin_crude"
+    },
+    {
+     "item": "minecraft:sugar"
+    }
+   ],
+   "output_items": [
+    {
+     "item": "doomedmatu:antibiotics",
+     "count": 2
+    }
+   ],
+   "fe": 2000,
+   "ticks": 240
+  },
+  {
+   "machine": "RECRYSTALLIZER",
+   "input_items": [
+    {
+     "item": "doomedmatu:cephalosporin_pure"
+    },
+    {
+     "item": "minecraft:sugar"
+    }
+   ],
+   "output_items": [
+    {
+     "item": "doomedmatu:antibiotics",
+     "count": 4
+    }
+   ],
+   "fe": 3000,
+   "ticks": 300
+  },
+  {
+   "machine": "RECRYSTALLIZER",
+   "input_items": [
+    {
+     "item": "minecraft:glow_berries",
+     "count": 6
+    },
+    {
+     "item": "doomedmatu:reagent_acetyl"
+    }
+   ],
+   "output_items": [
+    {
+     "item": "doomedmatu:antiviral"
+    }
+   ],
+   "fe": 2800,
+   "ticks": 320
+  },
+  {
+   "machine": "RECRYSTALLIZER",
+   "input_items": [
+    {
+     "item": "doomedbgfix:peptide_isolate"
+    },
+    {
+     "item": "doomedmatu:reagent_acetyl"
+    }
+   ],
+   "output_items": [
+    {
+     "item": "doomedmatu:antiviral",
+     "count": 3
+    }
+   ],
+   "fe": 3800,
+   "ticks": 380
+  },
+  {
+   "machine": "EVAPORATOR",
+   "input_items": [
+    {
+     "item": "doomedmatu:woundwort_paste",
+     "count": 2
+    },
+    {
+     "item": "doomedmatu:glowcap_clump"
+    }
+   ],
+   "input_fluid": "doomedmatu:ethanol",
+   "input_fluid_tag": "doomedmatu:industrial_ethanol",
+   "external_fluid_quality": 70,
+   "external_fluid_chemical": 15,
+   "input_mb": 300,
+   "output_items": [
+    {
+     "item": "doomedmatu:antidepressant"
+    }
+   ],
+   "fe": 1800,
+   "ticks": 240,
+   "hazards": {
+    "fume": 2.5,
+    "flammable": true
+   }
+  },
+  {
+   "machine": "RECRYSTALLIZER",
+   "input_items": [
+    {
+     "item": "doomedbgfix:peptide_isolate"
+    },
+    {
+     "item": "doomedmatu:glowcap_clump"
+    }
+   ],
+   "output_items": [
+    {
+     "item": "doomedmatu:antidepressant",
+     "count": 3
+    }
+   ],
+   "fe": 3000,
+   "ticks": 300,
+   "hazards": {
+    "fume": 1.0,
+    "flammable": true
+   }
+  },
+  {
+   "machine": "RECRYSTALLIZER",
+   "input_items": [
+    {
+     "item": "doomedmatu:ceftriaxone_mash"
+    },
+    {
+     "item": "doomedmatu:spore_cap",
+     "count": 2
+    }
+   ],
+   "output_items": [
+    {
+     "item": "doomedmatu:immunosuppressant"
+    }
+   ],
+   "fe": 2600,
+   "ticks": 300
+  },
+  {
+   "machine": "RECRYSTALLIZER",
+   "input_items": [
+    {
+     "item": "doomedmatu:cephalosporin_crude"
+    },
+    {
+     "item": "doomedbgfix:peptide_isolate"
+    }
+   ],
+   "output_items": [
+    {
+     "item": "doomedmatu:immunosuppressant",
+     "count": 3
+    }
+   ],
+   "fe": 3600,
+   "ticks": 360,
+   "hazards": {
+    "fume": 1.5,
+    "flammable": true
+   }
+  },
+  {
+   "machine": "RECRYSTALLIZER",
+   "input_items": [
+    {
+     "item": "doomedmatu:naloxone_intermediate_pure"
+    },
+    {
+     "item": "doomedmatu:reagent_acetyl"
+    }
+   ],
+   "output_items": [
+    {
+     "item": "doomedmatu:naltrexone"
+    }
+   ],
+   "fe": 2800,
+   "ticks": 280,
+   "hazards": {
+    "fume": 0.5,
+    "corrosive": 1
+   }
+  },
+  {
+   "machine": "RECRYSTALLIZER",
+   "input_items": [
+    {
+     "item": "doomedmatu:naloxone_precursor_pure"
+    },
+    {
+     "item": "doomedmatu:reagent_catalyst"
+    }
+   ],
+   "output_items": [
+    {
+     "item": "doomedmatu:naltrexone",
+     "count": 3
+    }
+   ],
+   "fe": 3600,
+   "ticks": 340
+  },
+  {
+   "machine": "FERMENTER",
+   "input_items": [
+    {
+     "item": "doomedmatu:antibiotic_culture"
+    },
+    {
+     "item": "minecraft:rotten_flesh"
+    }
+   ],
+   "input_fluid": "minecraft:water",
+   "input_mb": 500,
+   "output_fluid": "doomedmatu:streptokinase",
+   "output_mb": 100,
+   "purity": 40,
+   "fe": 1800,
+   "ticks": 480,
+   "hazards": {
+    "pressure": 1,
+    "sealed": true
+   }
+  },
+  {
+   "machine": "FERMENTER",
+   "input_items": [
+    {
+     "item": "doomedmatu:antibiotic_culture"
+    },
+    {
+     "item": "doomedbgfix:serum_concentrate"
+    }
+   ],
+   "input_fluid": "doomedmatu:distilled_water",
+   "input_mb": 500,
+   "output_fluid": "doomedmatu:streptokinase",
+   "output_mb": 100,
+   "purity": 80,
+   "fe": 3000,
+   "ticks": 640,
+   "hazards": {
+    "pressure": 1,
+    "sealed": true
+   }
+  },
+  {
+   "machine": "EVAPORATOR",
+   "input_items": [
+    {
+     "item": "doomedmatu:venomgland"
+    },
+    {
+     "item": "doomedmatu:electrolyte_salts"
+    }
+   ],
+   "input_fluid": "minecraft:water",
+   "input_mb": 300,
+   "output_fluid": "doomedmatu:antivenom",
+   "output_mb": 100,
+   "purity": 42,
+   "fe": 1300,
+   "ticks": 220,
+   "hazards": {
+    "fume": 0.5
+   }
+  },
+  {
+   "machine": "EVAPORATOR",
+   "input_items": [
+    {
+     "item": "doomedmatu:venomgland"
+    },
+    {
+     "item": "doomedbgfix:serum_concentrate"
+    }
+   ],
+   "input_fluid": "doomedmatu:distilled_water",
+   "input_mb": 300,
+   "output_fluid": "doomedmatu:antivenom",
+   "output_mb": 100,
+   "purity": 84,
+   "fe": 2200,
+   "ticks": 320,
+   "hazards": {
+    "fume": 0.5
+   }
+  },
+  {
+   "machine": "SLAKING_VAT",
+   "input_items": [
+    {
+     "item": "doomedmatu:refined_salt"
+    },
+    {
+     "item": "doomedmatu:reagent_acid"
+    }
+   ],
+   "input_fluid": "doomedmatu:ethanol",
+   "input_fluid_tag": "doomedmatu:industrial_ethanol",
+   "external_fluid_quality": 70,
+   "external_fluid_chemical": 15,
+   "input_mb": 300,
+   "output_items": [
+    {
+     "item": "doomedbgfix:sedative_base"
+    }
+   ],
+   "fe": 1800,
+   "ticks": 260,
+   "hazards": {
+    "fume": 3.0,
+    "flammable": true,
+    "corrosive": 2
+   }
+  },
+  {
+   "machine": "RECRYSTALLIZER",
+   "input_items": [
+    {
+     "item": "doomedbgfix:sedative_base"
+    },
+    {
+     "item": "doomedmatu:reagent_solvent"
+    }
+   ],
+   "output_items": [
+    {
+     "item": "doomedbgfix:sedative_pure"
+    }
+   ],
+   "fe": 2600,
+   "ticks": 300,
+   "hazards": {
+    "fume": 1.5,
+    "flammable": true
+   }
+  },
+  {
+   "machine": "REACTOR",
+   "input_items": [
+    {
+     "item": "doomedbgfix:sedative_base"
+    },
+    {
+     "item": "doomedmatu:reagent_base"
+    }
+   ],
+   "output_drug": "SEDATIVE",
+   "output_mb": 100,
+   "purity": 48,
+   "fe": 4500,
+   "ticks": 400,
+   "hazards": {
+    "fume": 2.5,
+    "flammable": true,
+    "corrosive": 1,
+    "pressure": 1,
+    "sealed": true
+   }
+  },
+  {
+   "machine": "REACTOR",
+   "input_items": [
+    {
+     "item": "doomedbgfix:sedative_pure"
+    },
+    {
+     "item": "doomedmatu:reagent_solvent"
+    }
+   ],
+   "input_drug": "SALINE",
+   "input_mb": 100,
+   "output_drug": "SEDATIVE",
+   "output_mb": 100,
+   "purity": 90,
+   "fe": 7500,
+   "ticks": 600,
+   "hazards": {
+    "fume": 2.0,
+    "flammable": true,
+    "corrosive": 1,
+    "pressure": 1,
+    "sealed": true
+   }
+  },
+  {
+   "machine": "RECRYSTALLIZER",
+   "input_items": [
+    {
+     "item": "doomedbgfix:sedative_base"
+    },
+    {
+     "item": "doomedmatu:bittermoss_pulp"
+    }
+   ],
+   "output_items": [
+    {
+     "item": "doomedmatu:sleepingpills",
+     "count": 2
+    }
+   ],
+   "fe": 1500,
+   "ticks": 220
+  },
+  {
+   "machine": "RECRYSTALLIZER",
+   "input_items": [
+    {
+     "item": "doomedbgfix:sedative_pure"
+    },
+    {
+     "item": "minecraft:sugar"
+    }
+   ],
+   "output_items": [
+    {
+     "item": "doomedmatu:sleepingpills",
+     "count": 4
+    }
+   ],
+   "fe": 2200,
+   "ticks": 280
+  },
+  {
+   "machine": "RECRYSTALLIZER",
+   "input_items": [
+    {
+     "item": "minecraft:glowstone_dust",
+     "count": 2
+    },
+    {
+     "item": "doomedmatu:reagent_acid"
+    }
+   ],
+   "output_items": [
+    {
+     "item": "doomedbgfix:stimulant_base"
+    }
+   ],
+   "fe": 1800,
+   "ticks": 240,
+   "hazards": {
+    "fume": 1.0,
+    "corrosive": 1
+   }
+  },
+  {
+   "machine": "RECRYSTALLIZER",
+   "input_items": [
+    {
+     "item": "doomedbgfix:stimulant_base"
+    },
+    {
+     "item": "doomedmatu:reagent_solvent"
+    }
+   ],
+   "output_items": [
+    {
+     "item": "doomedbgfix:stimulant_pure"
+    }
+   ],
+   "fe": 2800,
+   "ticks": 300,
+   "hazards": {
+    "fume": 1.5,
+    "flammable": true
+   }
+  },
+  {
+   "machine": "REACTOR",
+   "input_items": [
+    {
+     "item": "doomedbgfix:stimulant_base"
+    },
+    {
+     "item": "doomedmatu:reagent_acetyl"
+    },
+    {
+     "item": "minecraft:redstone",
+     "count": 2
+    }
+   ],
+   "output_drug": "STIMULANT",
+   "output_mb": 100,
+   "purity": 46,
+   "fe": 5500,
+   "ticks": 420,
+   "hazards": {
+    "fume": 2.5,
+    "flammable": true,
+    "corrosive": 1,
+    "pressure": 2,
+    "sealed": true
+   }
+  },
+  {
+   "machine": "REACTOR",
+   "input_items": [
+    {
+     "item": "doomedbgfix:stimulant_pure"
+    },
+    {
+     "item": "doomedmatu:reagent_acetyl"
+    },
+    {
+     "item": "doomedmatu:reagent_catalyst"
+    }
+   ],
+   "output_drug": "STIMULANT",
+   "output_mb": 100,
+   "purity": 88,
+   "fe": 9500,
+   "ticks": 640,
+   "hazards": {
+    "fume": 2.5,
+    "flammable": true,
+    "corrosive": 1,
+    "pressure": 2,
+    "sealed": true
+   }
+  },
+  {
+   "machine": "SLAKING_VAT",
+   "input_items": [
+    {
+     "item": "minecraft:iron_nugget",
+     "count": 6
+    },
+    {
+     "item": "minecraft:gunpowder"
+    }
+   ],
+   "input_fluid": "doomedmatu:acid_liquor",
+   "input_fluid_tag": "forge:sulfuric_acid",
+   "external_fluid_quality": 70,
+   "external_fluid_chemical": 20,
+   "input_mb": 300,
+   "output_items": [
+    {
+     "item": "doomedbgfix:nitro_complex"
+    }
+   ],
+   "fe": 2000,
+   "ticks": 300,
+   "hazards": {
+    "fume": 2.5,
+    "corrosive": 2
+   }
+  },
+  {
+   "machine": "EVAPORATOR",
+   "input_items": [
+    {
+     "item": "doomedbgfix:nitro_complex"
+    },
+    {
+     "item": "doomedmatu:wood_ash"
+    }
+   ],
+   "input_fluid": "minecraft:water",
+   "input_mb": 300,
+   "output_fluid": "doomedmatu:sodiumnitroprusside",
+   "output_mb": 100,
+   "purity": 46,
+   "fe": 1600,
+   "ticks": 240,
+   "hazards": {
+    "fume": 2.0,
+    "corrosive": 1
+   }
+  },
+  {
+   "machine": "EVAPORATOR",
+   "input_items": [
+    {
+     "item": "doomedbgfix:nitro_complex"
+    },
+    {
+     "item": "doomedmatu:electrolyte_salts"
+    }
+   ],
+   "input_fluid": "doomedmatu:distilled_water",
+   "input_mb": 300,
+   "output_fluid": "doomedmatu:sodiumnitroprusside",
+   "output_mb": 100,
+   "purity": 86,
+   "fe": 2400,
+   "ticks": 320,
+   "hazards": {
+    "fume": 2.0,
+    "corrosive": 1
+   }
+  },
+  {
+   "machine": "EVAPORATOR",
+   "input_items": [
+    {
+     "item": "doomedbgfix:organ_extract"
+    },
+    {
+     "item": "doomedmatu:refined_salt"
+    }
+   ],
+   "input_fluid": "doomedmatu:vinegar",
+   "input_mb": 300,
+   "output_fluid": "doomedmatu:vasopressin",
+   "output_mb": 100,
+   "purity": 50,
+   "fe": 1800,
+   "ticks": 280,
+   "hazards": {
+    "fume": 1.5
+   }
+  },
+  {
+   "machine": "EVAPORATOR",
+   "input_items": [
+    {
+     "item": "doomedbgfix:peptide_isolate"
+    },
+    {
+     "item": "doomedmatu:electrolyte_salts"
+    }
+   ],
+   "input_fluid": "doomedmatu:distilled_water",
+   "input_mb": 300,
+   "output_fluid": "doomedmatu:vasopressin",
+   "output_mb": 100,
+   "purity": 90,
+   "fe": 3200,
+   "ticks": 400,
+   "hazards": {
+    "fume": 1.0
+   }
+  },
+  {
+   "machine": "REACTOR",
+   "input_items": [
+    {
+     "item": "doomedbgfix:serum_concentrate"
+    },
+    {
+     "item": "doomedmatu:reagent_acid"
+    }
+   ],
+   "input_drug": "SALINE",
+   "input_mb": 100,
+   "output_drug": "ANTISERUM",
+   "output_mb": 100,
+   "purity": 45,
+   "fe": 5500,
+   "ticks": 480,
+   "hazards": {
+    "fume": 2.0,
+    "flammable": true,
+    "corrosive": 1,
+    "pressure": 1,
+    "sealed": true
+   }
+  },
+  {
+   "machine": "REACTOR",
+   "input_items": [
+    {
+     "item": "doomedbgfix:serum_concentrate"
+    },
+    {
+     "item": "doomedbgfix:peptide_isolate"
+    },
+    {
+     "item": "doomedmatu:reagent_catalyst"
+    }
+   ],
+   "input_drug": "CEFTRIAXONE",
+   "input_mb": 100,
+   "output_drug": "ANTISERUM",
+   "output_mb": 100,
+   "purity": 84,
+   "fe": 10000,
+   "ticks": 760,
+   "hazards": {
+    "fume": 2.0,
+    "flammable": true,
+    "corrosive": 1,
+    "pressure": 2,
+    "sealed": true
+   }
+  },
+  {
+   "machine": "REACTOR",
+   "input_items": [
+    {
+     "item": "minecraft:prismarine_crystals",
+     "count": 2
+    },
+    {
+     "item": "doomedmatu:reagent_catalyst"
+    },
+    {
+     "item": "doomedmatu:iodine"
+    }
+   ],
+   "output_drug": "OXYLINE",
+   "output_mb": 100,
+   "purity": 42,
+   "fe": 9000,
+   "ticks": 700,
+   "hazards": {
+    "fume": 3.0,
+    "flammable": false,
+    "corrosive": 1,
+    "pressure": 2,
+    "sealed": true
+   }
+  },
+  {
+   "machine": "REACTOR",
+   "input_items": [
+    {
+     "item": "minecraft:prismarine_crystals",
+     "count": 4
+    },
+    {
+     "item": "doomedmatu:reagent_catalyst",
+     "count": 2
+    },
+    {
+     "item": "doomedmatu:reagent_acetyl"
+    }
+   ],
+   "input_drug": "RINGERSOLUTION",
+   "input_mb": 100,
+   "output_drug": "OXYLINE",
+   "output_mb": 100,
+   "purity": 88,
+   "fe": 16000,
+   "ticks": 1000,
+   "hazards": {
+    "fume": 3.0,
+    "flammable": false,
+    "corrosive": 1,
+    "pressure": 2,
+    "sealed": true
+   }
+  },
+  {
+   "machine": "RECRYSTALLIZER",
+   "input_items": [
+    {
+     "item": "doomedmatu:iodine",
+     "count": 2
+    },
+    {
+     "item": "doomedmatu:reagent_acetyl"
+    }
+   ],
+   "output_items": [
+    {
+     "item": "doomedbgfix:amio_precursor"
+    }
+   ],
+   "fe": 2400,
+   "ticks": 300,
+   "hazards": {
+    "fume": 1.5,
+    "corrosive": 1
+   }
+  },
+  {
+   "machine": "RECRYSTALLIZER",
+   "input_items": [
+    {
+     "item": "doomedbgfix:amio_precursor"
+    },
+    {
+     "item": "doomedmatu:reagent_solvent"
+    }
+   ],
+   "output_items": [
+    {
+     "item": "doomedbgfix:amio_precursor_pure"
+    }
+   ],
+   "fe": 3200,
+   "ticks": 340,
+   "hazards": {
+    "fume": 1.5,
+    "flammable": true
+   }
+  },
+  {
+   "machine": "REACTOR",
+   "input_items": [
+    {
+     "item": "doomedbgfix:amio_precursor"
+    },
+    {
+     "item": "doomedmatu:reagent_catalyst"
+    },
+    {
+     "item": "doomedmatu:reagent_acid"
+    }
+   ],
+   "output_drug": "AMIODARONE",
+   "output_mb": 100,
+   "purity": 48,
+   "fe": 8000,
+   "ticks": 640,
+   "hazards": {
+    "fume": 2.5,
+    "flammable": true,
+    "corrosive": 1,
+    "pressure": 2,
+    "sealed": true
+   }
+  },
+  {
+   "machine": "REACTOR",
+   "input_items": [
+    {
+     "item": "doomedbgfix:amio_precursor_pure"
+    },
+    {
+     "item": "doomedmatu:reagent_catalyst"
+    },
+    {
+     "item": "doomedmatu:iodine"
+    }
+   ],
+   "output_drug": "AMIODARONE",
+   "output_mb": 100,
+   "purity": 90,
+   "fe": 13000,
+   "ticks": 900,
+   "hazards": {
+    "fume": 2.5,
+    "flammable": true,
+    "corrosive": 1,
+    "pressure": 2,
+    "sealed": true
+   }
+  },
+  {
+   "machine": "RECRYSTALLIZER",
+   "input_items": [
+    {
+     "item": "doomedbgfix:organ_extract"
+    },
+    {
+     "item": "doomedmatu:reagent_base"
+    }
+   ],
+   "output_items": [
+    {
+     "item": "doomedbgfix:adrenaline_base"
+    }
+   ],
+   "fe": 2400,
+   "ticks": 300,
+   "hazards": {
+    "fume": 1.0,
+    "corrosive": 1
+   }
+  },
+  {
+   "machine": "RECRYSTALLIZER",
+   "input_items": [
+    {
+     "item": "doomedbgfix:adrenaline_base"
+    },
+    {
+     "item": "doomedmatu:reagent_solvent"
+    }
+   ],
+   "output_items": [
+    {
+     "item": "doomedbgfix:adrenaline_pure"
+    }
+   ],
+   "fe": 3600,
+   "ticks": 380,
+   "hazards": {
+    "fume": 1.5,
+    "flammable": true
+   }
+  },
+  {
+   "machine": "REACTOR",
+   "input_items": [
+    {
+     "item": "doomedbgfix:adrenaline_base"
+    },
+    {
+     "item": "doomedmatu:reagent_acid"
+    }
+   ],
+   "input_drug": "SALINE",
+   "input_mb": 100,
+   "output_drug": "EPINEPHRINE",
+   "output_mb": 50,
+   "purity": 40,
+   "fe": 9000,
+   "ticks": 800,
+   "hazards": {
+    "fume": 3.0,
+    "flammable": true,
+    "corrosive": 2,
+    "pressure": 2,
+    "sealed": true
+   }
+  },
+  {
+   "machine": "REACTOR",
+   "input_items": [
+    {
+     "item": "doomedbgfix:adrenaline_pure"
+    },
+    {
+     "item": "doomedmatu:reagent_catalyst"
+    },
+    {
+     "item": "doomedmatu:reagent_acid"
+    }
+   ],
+   "input_drug": "SALINE",
+   "input_mb": 100,
+   "output_drug": "EPINEPHRINE",
+   "output_mb": 80,
+   "purity": 94,
+   "fe": 20000,
+   "ticks": 1400,
+   "hazards": {
+    "fume": 3.0,
+    "flammable": true,
+    "corrosive": 2,
+    "pressure": 3,
+    "sealed": true
+   }
+  },
+  {
+   "machine": "REACTOR",
+   "input_items": [
+    {
+     "item": "doomedbgfix:organ_extract"
+    },
+    {
+     "item": "doomedbgfix:serum_concentrate"
+    },
+    {
+     "item": "doomedmatu:reagent_acid"
+    }
+   ],
+   "input_drug": "ANTISERUM",
+   "input_mb": 100,
+   "output_drug": "LRD",
+   "output_mb": 100,
+   "purity": 40,
+   "fe": 9000,
+   "ticks": 800,
+   "hazards": {
+    "fume": 3.0,
+    "flammable": true,
+    "corrosive": 1,
+    "pressure": 2,
+    "sealed": true
+   }
+  },
+  {
+   "machine": "REACTOR",
+   "input_items": [
+    {
+     "item": "doomedbgfix:peptide_isolate"
+    },
+    {
+     "item": "doomedbgfix:adrenaline_base"
+    },
+    {
+     "item": "doomedmatu:reagent_catalyst"
+    }
+   ],
+   "input_drug": "ANTISERUM",
+   "input_mb": 100,
+   "output_drug": "LRD",
+   "output_mb": 100,
+   "purity": 82,
+   "fe": 18000,
+   "ticks": 1200,
+   "hazards": {
+    "fume": 3.0,
+    "flammable": true,
+    "corrosive": 2,
+    "pressure": 3,
+    "sealed": true
+   }
+  },
+  {
+   "machine": "FERMENTER",
+   "input_items": [
+    {
+     "item": "doomedbgfix:peptide_isolate"
+    },
+    {
+     "item": "minecraft:glow_ink_sac",
+     "count": 2
+    }
+   ],
+   "input_fluid": "doomedmatu:oxyline",
+   "input_mb": 100,
+   "output_items": [
+    {
+     "item": "doomedmatu:braingrow"
+    }
+   ],
+   "fe": 4500,
+   "ticks": 720,
+   "hazards": {
+    "pressure": 1,
+    "sealed": true
+   }
+  },
+  {
+   "machine": "EVAPORATOR",
+   "input_items": [
+    {
+     "item": "doomedbgfix:sedative_pure"
+    },
+    {
+     "item": "minecraft:glow_ink_sac"
+    }
+   ],
+   "input_fluid": "doomedmatu:ethanol",
+   "input_fluid_tag": "doomedmatu:industrial_ethanol",
+   "external_fluid_quality": 70,
+   "external_fluid_chemical": 15,
+   "input_mb": 300,
+   "output_items": [
+    {
+     "item": "doomedmatu:mindwipe"
+    }
+   ],
+   "fe": 2600,
+   "ticks": 300,
+   "hazards": {
+    "fume": 2.5,
+    "flammable": true
+   }
+  }
+ ]
+}

@@ -24,9 +24,13 @@ public abstract class AedScreenMixin implements PatientHolder {
     @Shadow(remap = false) @Final
     private int patientId;
 
+    @Shadow(remap = false) @Final @Mutable
+    private long snapshotAtMs;
+
     @Override
     public void bg$setPatient(PatientSnapshot snapshot) {
         this.patient = snapshot;
+        this.snapshotAtMs = System.currentTimeMillis();
     }
 
     @Inject(method = "renderDoomed", at = @At("HEAD"), remap = false)

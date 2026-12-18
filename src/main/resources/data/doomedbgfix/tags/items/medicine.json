@@ -1,0 +1,225 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "doomedmatu:antiseptic",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:antisepticmush",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:iodine",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:aloe_gel",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:wet_wipes",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:activatedcharcoal",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:improvised_charcoal_slurry",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:antibiotics",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:antiviral",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:antiparasitic",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:painkillers",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:nocifen",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:antirad",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:naltrexone",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:sleepingpills",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:antidepressant",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:suppressant",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:immunosuppressant",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:braingrow",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:mindwipe",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:revivol",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:combatpen",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:neuralbooster",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:lrdserum",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:heatpack",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:cold_pack",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:icepack",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:burngel",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:bruisekit",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:clottingmush",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:alginate",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:medicalsuture",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:woundstapler",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:tweezers",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:splint",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:tourniquet",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:thermometer",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:herbal_poultice",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:herbal_tonic",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:feverbell_chew",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:bittermoss_wash",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:woundwort_paste",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:alcohol",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:latexgloves",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:boneweldingtool",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:chest_drain",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:sterilizedbandage",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:plasticbandage",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:analgesicgauze",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:adhesivebandage",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:rippeddressing",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:bandage",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:heroin",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:emptybloodbag",
+      "required": false
+    },
+    {
+      "id": "doomedmatu:bloodbaghuman",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+0.6.0 (network protocol unchanged; update server and clients together, the mod now registers 12 items)
+
+Chemistry (datapack data/doomedmatu/doomed_chemistry)
+- shipped_processes.json is overridden: it keeps only the recipes of the unmodified Doomed (everything from your list) and drops the previously appended ones (amiodarone, oxyline, stimulant, antiserum, antibiotics, antiviral, painkillers, etc.).
+- bgfix_chemistry.json adds 60 new recipes. Every product has a dirty and a clean route (clean = more steps, more reagents, higher purity).
+- 12 new intermediates (creative tab "Doomed - Chemistry"): organ extract, serum concentrate, peptide isolate, crude/pure sedative base, crude/pure stimulant base, nitroprusside complex, crude/pure amiodarone precursor, adrenaline base, pharma adrenaline.
+- Covered: epinephrine, amiodarone, stimulant, sedative, antivenom, antiserum, keratin booster, sodium nitroprusside, vasopressin, streptokinase, oxyline, relief cream, wound glue, biochem, regenerative serum, and the pills/items antibiotics, antiviral, antidepressant, immunosuppressant, antirad, naltrexone, painkillers, sleeping pills, revivol, neurograft, lethe.
+- The files must stay below 128 recipes each (Doomed's limit), hence two files.
+
+Health panel
+- Medicine bar default is 7 slots (existing config files keep their old value, edit medicineBar.slots).
+- The top-left panel (bleeding and everything else) now refreshes live in the bandage, dislocation, CPR, jaw, syringe and amputation minigames (every ~0.7 s), not only in the defibrillator.
+- Medkits accept antiseptics, iodine, pills, patches and the other medicine (tag doomedbgfix:medicine, also used by the medicine bar).
+
+Needles
+- Lighter in one hand, a used syringe / blood bag needle / IV bag in the other: right click heats the needle clean (1 lighter durability, config fixes.lighterSterilize).
+
+Defibrillator
+- Manual defibrillator on a healthy heart: cardiac arrest for 3 s + 3 s per 100 J, pressure 40/20, chest skin damage, pain and shock (config defibrillator.healthyShock*). The arrest ends by itself; shocks and CPR can end it earlier. AED is unchanged.
+- ECG trace is a scrolling history: beat spacing follows the real BPM (60 BPM = 71 px between beats, 120 = 36 px), a rate change affects only new beats.
+- The "taken at" time of the snapshot is refreshed with every update (the panel no longer shows stale).
+
+Sleep
+- Hay block, wool carpets, moss, dried kelp block and sponge count as soft ground like wool (tag doomedbgfix:soft_sleep).

@@ -2,10 +2,8 @@ package ru.renat.doomedbgfix.server;
 
 import net.mattlives.doomedmatu.body.PatientSnapshot;
 import net.mattlives.doomedmatu.capability.DoomedData;
-import net.mattlives.doomedmatu.registry.DoomedItems;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.item.ItemStack;
 import ru.renat.doomedbgfix.net.BGNetwork;
 import ru.renat.doomedbgfix.net.S2CPatientStatePacket;
 
@@ -22,8 +20,6 @@ public final class PatientRefresh {
     private PatientRefresh() {}
 
     public static void request(ServerPlayer healer, int patientId) {
-        ItemStack held = healer.getMainHandItem();
-        if (!held.is(DoomedItems.DEFIBRILLATOR.get()) && !held.is(DoomedItems.AED.get())) return;
         long now = healer.serverLevel().getGameTime();
         Long last = LAST.get(healer.getUUID());
         if (last != null && now - last < MIN_INTERVAL_TICKS) return;

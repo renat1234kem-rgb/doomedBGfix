@@ -12,8 +12,10 @@ import ru.renat.doomedbgfix.bag.EmptyBagRefill;
 import ru.renat.doomedbgfix.config.BGConfig;
 import ru.renat.doomedbgfix.cut.CutCapability;
 import ru.renat.doomedbgfix.net.BGNetwork;
+import ru.renat.doomedbgfix.registry.ChemItems;
 import ru.renat.doomedbgfix.registry.EyeItems;
 import ru.renat.doomedbgfix.server.CutTicker;
+import ru.renat.doomedbgfix.server.LighterSterilize;
 
 @Mod(DoomedBGFix.MODID)
 public final class DoomedBGFix {
@@ -24,8 +26,10 @@ public final class DoomedBGFix {
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, BGConfig.SPEC, "doomedbgfix-common.toml");
         CutCapability.register(modBus);
         EyeItems.register(modBus);
+        ChemItems.register(modBus);
         BGNetwork.register();
         MinecraftForge.EVENT_BUS.register(new CutTicker());
+        MinecraftForge.EVENT_BUS.register(new LighterSterilize());
         MinecraftForge.EVENT_BUS.register(new BarrelFill());
         MinecraftForge.EVENT_BUS.register(new BagTooltip());
         MinecraftForge.EVENT_BUS.register(new EmptyBagRefill());

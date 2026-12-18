@@ -28,12 +28,16 @@ public abstract class DefibScreenMixin implements PatientHolder {
     @Shadow(remap = false)
     private boolean charging;
 
+    @Shadow(remap = false) @Final @Mutable
+    private long snapshotAtMs;
+
     @Unique
     private boolean bg$wasCharging;
 
     @Override
     public void bg$setPatient(PatientSnapshot snapshot) {
         this.patient = snapshot;
+        this.snapshotAtMs = System.currentTimeMillis();
     }
 
     @Inject(method = "renderDoomed", at = @At("HEAD"), remap = false)

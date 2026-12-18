@@ -11,7 +11,9 @@
     "CoopMedicalBandageMixin",
     "CoopMedicalEyeMixin",
     "DefibServiceMixin",
-    "CoopMedicalBareHandMixin"
+    "CoopMedicalBareHandMixin",
+    "SoftBedMixin",
+    "MedkitFilterMixin"
   ],
   "client": [
     "PuppetSpritesMixin",

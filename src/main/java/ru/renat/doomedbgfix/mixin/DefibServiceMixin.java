@@ -3,6 +3,7 @@ package ru.renat.doomedbgfix.mixin;
 import net.mattlives.doomedmatu.body.DefibService;
 import net.mattlives.doomedmatu.capability.DoomedData;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Constant;
@@ -10,11 +11,22 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import ru.renat.doomedbgfix.config.BGConfig;
+import ru.renat.doomedbgfix.server.CutBridge;
 import ru.renat.doomedbgfix.server.DefibTuning;
+import ru.renat.doomedbgfix.server.HealthyShock;
 import ru.renat.doomedbgfix.server.PatientRefresh;
 
 @Mixin(value = DefibService.class, remap = false)
 public abstract class DefibServiceMixin {
+
+    @Inject(method = "attemptShockWithUnit", at = @At("HEAD"), cancellable = true, remap = false)
+    private static void bg$healthyShock(ServerPlayer healer, ServerPlayer patient, int power, ItemStack defib,
+                                        CallbackInfoReturnable<Boolean> cir) {
+        DoomedData data = CutBridge.data(patient);
+        if (!HealthyShock.applies(defib, data)) return;
+        HealthyShock.deliver(healer, patient, data, defib, power);
+        cir.setReturnValue(true);
+    }
 
     @Inject(method = "applyDefibShock", at = @At("HEAD"), remap = false)
     private static void bg$shockBegin(ServerPlayer patient, DoomedData data, float chance, CallbackInfoReturnable<Object> cir) {

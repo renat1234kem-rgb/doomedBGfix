@@ -21,6 +21,7 @@ public final class CutTicker {
         AmputationAftercare.tick(sp, CutBridge.data(sp));
         BandageRework.tick(sp, CutBridge.data(sp));
         BagVolume.sweep(sp);
+        HealthyShock.tick(sp, CutBridge.data(sp));
     }
 
     @SubscribeEvent

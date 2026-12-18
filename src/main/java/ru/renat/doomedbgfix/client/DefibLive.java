@@ -15,6 +15,7 @@ public final class DefibLive {
     public static void accept(S2CPatientStatePacket packet) {
         Screen screen = Minecraft.getInstance().screen;
         if (screen instanceof PatientHolder holder) holder.bg$setPatient(packet.snapshot());
+        else PatientLive.apply(screen, packet.snapshot());
     }
 
     public static void poll(int patientId) {
