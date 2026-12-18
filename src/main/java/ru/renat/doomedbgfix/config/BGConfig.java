@@ -48,7 +48,6 @@ public final class BGConfig {
     private static final ForgeConfigSpec.DoubleValue HEALTHY_ARREST_BASE;
     private static final ForgeConfigSpec.DoubleValue HEALTHY_ARREST_PER_100J;
     private static final ForgeConfigSpec.BooleanValue LIGHTER;
-    private static final ForgeConfigSpec.BooleanValue LIGHTER;
     private static final ForgeConfigSpec.BooleanValue MED_BAR;
     private static final ForgeConfigSpec.IntValue MED_BAR_X;
     private static final ForgeConfigSpec.IntValue MED_BAR_Y;
