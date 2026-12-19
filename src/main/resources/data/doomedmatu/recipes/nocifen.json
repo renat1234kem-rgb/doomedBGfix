@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "doomedmatu:feverbell_powder"
+    },
+    {
+      "item": "doomedmatu:feverbell_powder"
+    },
+    {
+      "item": "doomedmatu:feverbell_powder"
+    },
+    {
+      "item": "doomedmatu:bittermoss_pulp"
+    }
+  ],
+  "result": {
+    "item": "doomedmatu:nocifen",
+    "count": 2
+  }
+}

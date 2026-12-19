@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "A A",
+    "BCD",
+    "AEA"
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:iron_ingot"
+    },
+    "B": {
+      "item": "minecraft:string"
+    },
+    "C": {
+      "item": "minecraft:chest"
+    },
+    "D": {
+      "item": "minecraft:paper"
+    },
+    "E": {
+      "item": "minecraft:shears"
+    }
+  },
+  "result": {
+    "item": "doomedmatu:medkit"
+  }
+}

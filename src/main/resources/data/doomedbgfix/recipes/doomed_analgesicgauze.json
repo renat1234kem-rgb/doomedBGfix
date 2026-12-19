@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABC",
+    "D  "
+  ],
+  "key": {
+    "A": {
+      "item": "doomedmatu:bittermoss_pulp"
+    },
+    "B": {
+      "item": "doomedmatu:feverbell_powder"
+    },
+    "C": {
+      "item": "doomedmatu:raw_opium"
+    },
+    "D": {
+      "item": "doomedmatu:bandage"
+    }
+  },
+  "result": {
+    "item": "doomedmatu:analgesicgauze"
+  }
+}

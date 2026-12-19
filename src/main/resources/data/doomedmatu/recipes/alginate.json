@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "doomedmatu:sterilizedbandage"
+    },
+    {
+      "item": "doomedmatu:reagent_base"
+    },
+    {
+      "item": "doomedmatu:mineral_supplement"
+    }
+  ],
+  "result": {
+    "item": "doomedmatu:alginate"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABA",
+    "ACA",
+    "DED"
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:iron_ingot"
+    },
+    "B": {
+      "item": "minecraft:diamond"
+    },
+    "C": {
+      "item": "doomedmatu:bikehelmet"
+    },
+    "D": {
+      "item": "minecraft:leather"
+    },
+    "E": {
+      "item": "doomedmatu:safetyglasses"
+    }
+  },
+  "result": {
+    "item": "doomedmatu:riothelmet"
+  }
+}

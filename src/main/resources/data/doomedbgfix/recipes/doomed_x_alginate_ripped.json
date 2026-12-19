@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "doomedmatu:rippeddressing"
+    },
+    {
+      "item": "doomedmatu:iodine"
+    },
+    {
+      "item": "doomedmatu:reagent_base"
+    },
+    {
+      "item": "doomedmatu:mineral_supplement"
+    }
+  ],
+  "result": {
+    "item": "doomedmatu:alginate"
+  }
+}

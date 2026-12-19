@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABA",
+    " C "
+  ],
+  "key": {
+    "A": {
+      "tag": "doomedbgfix:cooked_meat"
+    },
+    "B": {
+      "item": "minecraft:sweet_berries"
+    },
+    "C": {
+      "item": "doomedmatu:rendered_fat"
+    }
+  },
+  "result": {
+    "item": "doomedmatu:pemmican",
+    "count": 3
+  }
+}

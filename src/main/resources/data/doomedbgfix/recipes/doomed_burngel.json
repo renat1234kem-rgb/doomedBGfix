@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABC",
+    "DE "
+  ],
+  "key": {
+    "A": {
+      "item": "doomedmatu:bittermoss_pulp"
+    },
+    "B": {
+      "item": "doomedmatu:animal_fat"
+    },
+    "C": {
+      "item": "minecraft:bowl"
+    },
+    "D": {
+      "item": "doomedmatu:woundwort_paste"
+    },
+    "E": {
+      "item": "minecraft:sugar"
+    }
+  },
+  "result": {
+    "item": "doomedmatu:burngel",
+    "count": 2
+  }
+}

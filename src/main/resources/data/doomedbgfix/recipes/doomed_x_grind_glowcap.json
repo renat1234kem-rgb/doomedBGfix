@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "doomedmatu:pestle_mortar"
+    },
+    {
+      "item": "doomedmatu:glowcap_clump"
+    }
+  ],
+  "result": {
+    "item": "doomedmatu:bittermoss_pulp"
+  }
+}

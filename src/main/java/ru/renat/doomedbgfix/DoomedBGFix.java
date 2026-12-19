@@ -16,6 +16,7 @@ import ru.renat.doomedbgfix.registry.ChemItems;
 import ru.renat.doomedbgfix.registry.EyeItems;
 import ru.renat.doomedbgfix.server.CutTicker;
 import ru.renat.doomedbgfix.server.LighterSterilize;
+import ru.renat.doomedbgfix.server.MortarReuse;
 
 @Mod(DoomedBGFix.MODID)
 public final class DoomedBGFix {
@@ -30,6 +31,7 @@ public final class DoomedBGFix {
         BGNetwork.register();
         MinecraftForge.EVENT_BUS.register(new CutTicker());
         MinecraftForge.EVENT_BUS.register(new LighterSterilize());
+        MinecraftForge.EVENT_BUS.register(new MortarReuse());
         MinecraftForge.EVENT_BUS.register(new BarrelFill());
         MinecraftForge.EVENT_BUS.register(new BagTooltip());
         MinecraftForge.EVENT_BUS.register(new EmptyBagRefill());

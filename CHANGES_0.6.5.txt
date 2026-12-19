@@ -1,7 +1,0 @@
-0.6.5
-
-JEI
-- Fix for 0.6.4: the compile-time stub of IRecipeSlotBuilder declared addItemStacks(List) with the wrong owner/return type, so the third-slot mixin threw NoSuchMethodError and every recipe with three ingredients showed "This recipe failed". The stubs now follow Doomed's own bytecode (addItemStacks lives in IIngredientAcceptor), so the call links against the real JEI.
-
-Build check
-- The addon source was run through the JDK compiler: no parse errors and no duplicate-definition errors (the remaining errors are only the missing Forge/Minecraft classes, which exist in your Gradle build).

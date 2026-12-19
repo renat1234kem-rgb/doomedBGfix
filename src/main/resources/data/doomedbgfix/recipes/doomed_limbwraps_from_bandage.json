@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "doomedmatu:bandage"
+    },
+    {
+      "item": "doomedmatu:bandage"
+    }
+  ],
+  "result": {
+    "item": "doomedmatu:limbwraps"
+  }
+}

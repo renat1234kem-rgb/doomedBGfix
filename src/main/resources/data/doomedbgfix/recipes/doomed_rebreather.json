@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABA",
+    "CDC",
+    "AEA"
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:iron_ingot"
+    },
+    "B": {
+      "item": "minecraft:glass_pane"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "D": {
+      "item": "doomedmatu:smallbattery"
+    },
+    "E": {
+      "item": "doomedmatu:reagent_base"
+    }
+  },
+  "result": {
+    "item": "doomedmatu:rebreather"
+  }
+}

@@ -1,0 +1,20 @@
+0.7.0 - workbench recipes moved from CraftTweaker into the mod
+
+data/doomedbgfix/recipes (90 recipes) + 4 overrides of Doomed's own ids in data/doomedmatu/recipes (heater, hot_drink, nocifen, alginate: they replace the original recipes, exactly like the old craftingTable.remove). Only vanilla and Doomed items are used. Delete doomed_all_recipes.zs after installing, otherwise every recipe exists twice.
+
+Taken out because they need other mods: Create precision mechanisms, Farmer's Delight tomatoes / dough, refurbished_furniture cheese, Create / Bakery dough, horror_element_mod barricades, apocalypsenow metal bars and cloth (6 cloth recipes), CC:Tweaked command computer, kubejs / forge tags.
+
+Replaced with components of the vanilla game
+- Autopump: 2 comparators instead of 2 precision mechanisms (still needs a medium battery, piston, gold).
+- Ketchup: 2 beetroots + sugar + salt + bottle (salt added).
+- Pizza slice (x5): 3 wheat, ketchup, milk bucket instead of cheese, cooked meat. Variant with Doomed's milk bag gives 3 slices.
+- Burger (x2): bread x2, cooked meat and two DIFFERENT vegetables of carrot / beetroot / baked potato.
+- Bucket of chicken: cooked chicken instead of the forge tag.
+- Soup / burger / pizza meat: own tag doomedbgfix:cooked_meat (cooked beef, pork, chicken, mutton, rabbit); soup vegetables: doomedbgfix:vegetables (carrot, potato, baked potato, beetroot).
+- Scarf: now 2 white wool + string (two wool in a row is vanilla's carpet recipe, the old one clashed with it).
+
+Pestle and mortar
+- The four grinding recipes (bittermoss clump / glowcap -> pulp, feverbell -> powder, woundwort leaf -> paste) keep the mortar in the grid (MortarReuse event) like .reuse() did.
+
+Checks done
+- All Doomed item ids exist, all minecraft ids are real, 191 recipes (new + Doomed's + vanilla carpet) compared: no two recipes share the same input.

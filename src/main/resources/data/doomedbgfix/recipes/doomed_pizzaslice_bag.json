@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AAA",
+    "BCD"
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:wheat"
+    },
+    "B": {
+      "item": "doomedmatu:ketchup"
+    },
+    "C": {
+      "item": "doomedmatu:milk"
+    },
+    "D": {
+      "tag": "doomedbgfix:cooked_meat"
+    }
+  },
+  "result": {
+    "item": "doomedmatu:pizzaslice",
+    "count": 3
+  }
+}

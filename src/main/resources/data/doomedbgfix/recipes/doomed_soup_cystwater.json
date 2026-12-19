@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "tag": "doomedbgfix:cooked_meat"
+    },
+    {
+      "item": "doomedmatu:cyst_filtered_water"
+    },
+    {
+      "item": "minecraft:bowl"
+    },
+    {
+      "item": "minecraft:bowl"
+    }
+  ],
+  "result": {
+    "item": "doomedmatu:soup",
+    "count": 2
+  }
+}
