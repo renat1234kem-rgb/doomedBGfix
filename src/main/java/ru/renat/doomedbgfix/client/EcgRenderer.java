@@ -25,8 +25,9 @@ public final class EcgRenderer {
         int w = Math.min(width, MAX_WIDTH);
         advance(now, arrest, fib, hr);
         int prev = baseY;
+        int off = MAX_WIDTH - w;
         for (int i = 0; i < w; i++) {
-            float v = TRACE[i];
+            float v = TRACE[off + i];
             int y = baseY - Math.round(v * amp);
             int alpha = Math.round((0.35f + 0.65f * i / w) * 255f);
             gg.fill(x0 + i, Math.min(prev, y), x0 + i + 1, Math.max(prev, y) + 1, alpha << 24 | COLOR);

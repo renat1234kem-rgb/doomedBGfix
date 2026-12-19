@@ -72,6 +72,8 @@ tasks.named('processResources', ProcessResources).configure {
 }
 
 tasks.named('jar', Jar).configure {
+    // compile-time stubs of JEI interfaces (used by ChemCategoryMixin); the real JEI provides them at runtime
+    exclude 'mezz/**'
     manifest {
         attributes([
                 'Specification-Title'   : mod_id,

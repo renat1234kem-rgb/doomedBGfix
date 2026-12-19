@@ -63,7 +63,12 @@ public final class LighterSterilize {
         } else {
             return;
         }
-        if (player.getCooldowns().isOnCooldown(lighter.getItem())) return;
+        if (player.getCooldowns().isOnCooldown(lighter.getItem())) {
+            // the client also sends the other hand's use packet; swallow it so the bag is not used
+            event.setCancellationResult(InteractionResult.SUCCESS);
+            event.setCanceled(true);
+            return;
+        }
         int result = heat(needle);
         if (result == 1) {
             lighter.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(lighterHand));

@@ -23,7 +23,8 @@
     "AedScreenMixin",
     "DoomedAmbientAudioMixin",
     "MachineScreenMixin",
-    "StatusPanelScreenMenuMixin"
+    "StatusPanelScreenMenuMixin",
+    "ChemCategoryMixin"
   ],
   "injectors": {
     "defaultRequire": 1
