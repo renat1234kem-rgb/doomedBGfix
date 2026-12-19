@@ -15,6 +15,8 @@ public final class EcgRenderer {
     private static float pxCarry;
     private static float phase;
     private static long column;
+    private static boolean wasArrest;
+    private static boolean wasFib;
 
     private EcgRenderer() {}
 
@@ -41,6 +43,17 @@ public final class EcgRenderer {
             pxCarry += (now - lastNow) / 1000.0f * PX_PER_SECOND;
         }
         lastNow = now;
+        boolean fibNow = fib > 0.0f;
+        if (arrest && !wasArrest) {
+            java.util.Arrays.fill(TRACE, 0f);
+        } else if (fibNow && !wasFib && !arrest) {
+            for (int k = 0; k < MAX_WIDTH; k++) {
+                column++;
+                TRACE[k] = sample(false, fib, phase, 1.0f / 60.0f, column);
+            }
+        }
+        wasArrest = arrest;
+        wasFib = fibNow;
         int steps = Math.min((int) pxCarry, MAX_WIDTH);
         pxCarry -= (int) pxCarry;
         if (steps <= 0) return;

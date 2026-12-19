@@ -4,8 +4,95 @@
    "machine": "EVAPORATOR",
    "input_items": [
     {
-     "item": "doomedmatu:internalorgans",
-     "count": 2
+     "item": "minecraft:beef",
+     "count": 4
+    },
+    {
+     "item": "doomedmatu:reagent_acid"
+    }
+   ],
+   "input_fluid": "doomedmatu:ethanol",
+   "input_fluid_tag": "doomedmatu:industrial_ethanol",
+   "external_fluid_quality": 70,
+   "external_fluid_chemical": 15,
+   "input_mb": 300,
+   "output_items": [
+    {
+     "item": "doomedbgfix:organ_extract"
+    }
+   ],
+   "fe": 2200,
+   "ticks": 300,
+   "hazards": {
+    "fume": 2.5,
+    "flammable": true,
+    "corrosive": 1
+   }
+  },
+  {
+   "machine": "EVAPORATOR",
+   "input_items": [
+    {
+     "item": "minecraft:porkchop",
+     "count": 4
+    },
+    {
+     "item": "doomedmatu:reagent_acid"
+    }
+   ],
+   "input_fluid": "doomedmatu:ethanol",
+   "input_fluid_tag": "doomedmatu:industrial_ethanol",
+   "external_fluid_quality": 70,
+   "external_fluid_chemical": 15,
+   "input_mb": 300,
+   "output_items": [
+    {
+     "item": "doomedbgfix:organ_extract"
+    }
+   ],
+   "fe": 2200,
+   "ticks": 300,
+   "hazards": {
+    "fume": 2.5,
+    "flammable": true,
+    "corrosive": 1
+   }
+  },
+  {
+   "machine": "EVAPORATOR",
+   "input_items": [
+    {
+     "item": "minecraft:mutton",
+     "count": 4
+    },
+    {
+     "item": "doomedmatu:reagent_acid"
+    }
+   ],
+   "input_fluid": "doomedmatu:ethanol",
+   "input_fluid_tag": "doomedmatu:industrial_ethanol",
+   "external_fluid_quality": 70,
+   "external_fluid_chemical": 15,
+   "input_mb": 300,
+   "output_items": [
+    {
+     "item": "doomedbgfix:organ_extract"
+    }
+   ],
+   "fe": 2200,
+   "ticks": 300,
+   "hazards": {
+    "fume": 2.5,
+    "flammable": true,
+    "corrosive": 1
+   }
+  },
+  {
+   "machine": "EVAPORATOR",
+   "input_items": [
+    {
+     "item": "minecraft:chicken",
+     "count": 6
     },
     {
      "item": "doomedmatu:reagent_acid"
@@ -33,8 +120,8 @@
    "machine": "RECRYSTALLIZER",
    "input_items": [
     {
-     "item": "doomedmatu:bloodsac",
-     "count": 2
+     "item": "minecraft:egg",
+     "count": 4
     },
     {
      "item": "doomedmatu:refined_salt"
@@ -63,7 +150,7 @@
    ],
    "output_items": [
     {
-     "item": "doomedbgfix:peptide_isolate"
+     "item": "doomedbgfix:peptide_crude"
     }
    ],
    "fe": 2600,
@@ -72,6 +159,24 @@
     "fume": 1.5,
     "flammable": true
    }
+  },
+  {
+   "machine": "DRYING_OVEN",
+   "input_items": [
+    {
+     "item": "doomedbgfix:peptide_crude"
+    },
+    {
+     "item": "doomedmatu:activatedcharcoal"
+    }
+   ],
+   "output_items": [
+    {
+     "item": "doomedbgfix:peptide_isolate"
+    }
+   ],
+   "fe": 1800,
+   "ticks": 600
   },
   {
    "machine": "EVAPORATOR",
@@ -318,8 +423,7 @@
    ],
    "output_items": [
     {
-     "item": "doomedmatu:painkillers",
-     "count": 2
+     "item": "doomedmatu:painkillers"
     }
    ],
    "fe": 1600,
@@ -341,7 +445,7 @@
    "output_items": [
     {
      "item": "doomedmatu:painkillers",
-     "count": 4
+     "count": 3
     }
    ],
    "fe": 2600,
@@ -608,7 +712,8 @@
    "machine": "EVAPORATOR",
    "input_items": [
     {
-     "item": "doomedmatu:venomgland"
+     "item": "minecraft:spider_eye",
+     "count": 4
     },
     {
      "item": "doomedmatu:electrolyte_salts"
@@ -629,7 +734,8 @@
    "machine": "EVAPORATOR",
    "input_items": [
     {
-     "item": "doomedmatu:venomgland"
+     "item": "minecraft:spider_eye",
+     "count": 4
     },
     {
      "item": "doomedbgfix:serum_concentrate"
@@ -675,10 +781,25 @@
    }
   },
   {
-   "machine": "RECRYSTALLIZER",
+   "machine": "DRYING_OVEN",
    "input_items": [
     {
      "item": "doomedbgfix:sedative_base"
+    }
+   ],
+   "output_items": [
+    {
+     "item": "doomedbgfix:sedative_dry"
+    }
+   ],
+   "fe": 1200,
+   "ticks": 500
+  },
+  {
+   "machine": "RECRYSTALLIZER",
+   "input_items": [
+    {
+     "item": "doomedbgfix:sedative_dry"
     },
     {
      "item": "doomedmatu:reagent_solvent"
@@ -748,10 +869,11 @@
    "machine": "RECRYSTALLIZER",
    "input_items": [
     {
-     "item": "doomedbgfix:sedative_base"
+     "item": "doomedmatu:bittermoss_pulp",
+     "count": 2
     },
     {
-     "item": "doomedmatu:bittermoss_pulp"
+     "item": "minecraft:sugar"
     }
    ],
    "output_items": [
@@ -760,8 +882,8 @@
      "count": 2
     }
    ],
-   "fe": 1500,
-   "ticks": 220
+   "fe": 900,
+   "ticks": 160
   },
   {
    "machine": "RECRYSTALLIZER",
@@ -776,7 +898,7 @@
    "output_items": [
     {
      "item": "doomedmatu:sleepingpills",
-     "count": 4
+     "count": 5
     }
    ],
    "fe": 2200,
@@ -786,8 +908,8 @@
    "machine": "RECRYSTALLIZER",
    "input_items": [
     {
-     "item": "minecraft:glowstone_dust",
-     "count": 2
+     "item": "minecraft:cocoa_beans",
+     "count": 6
     },
     {
      "item": "doomedmatu:reagent_acid"
@@ -798,18 +920,33 @@
      "item": "doomedbgfix:stimulant_base"
     }
    ],
-   "fe": 1800,
-   "ticks": 240,
+   "fe": 2000,
+   "ticks": 260,
    "hazards": {
     "fume": 1.0,
     "corrosive": 1
    }
   },
   {
-   "machine": "RECRYSTALLIZER",
+   "machine": "DRYING_OVEN",
    "input_items": [
     {
      "item": "doomedbgfix:stimulant_base"
+    }
+   ],
+   "output_items": [
+    {
+     "item": "doomedbgfix:stimulant_dry"
+    }
+   ],
+   "fe": 1200,
+   "ticks": 500
+  },
+  {
+   "machine": "RECRYSTALLIZER",
+   "input_items": [
+    {
+     "item": "doomedbgfix:stimulant_dry"
     },
     {
      "item": "doomedmatu:reagent_solvent"
@@ -831,7 +968,7 @@
    "machine": "REACTOR",
    "input_items": [
     {
-     "item": "doomedbgfix:stimulant_base"
+     "item": "doomedbgfix:stimulant_dry"
     },
     {
      "item": "doomedmatu:reagent_acetyl"
@@ -841,11 +978,13 @@
      "count": 2
     }
    ],
+   "input_drug": "SALINE",
+   "input_mb": 100,
    "output_drug": "STIMULANT",
    "output_mb": 100,
    "purity": 46,
-   "fe": 5500,
-   "ticks": 420,
+   "fe": 6500,
+   "ticks": 480,
    "hazards": {
     "fume": 2.5,
     "flammable": true,
@@ -867,11 +1006,13 @@
      "item": "doomedmatu:reagent_catalyst"
     }
    ],
+   "input_drug": "SALINE",
+   "input_mb": 100,
    "output_drug": "STIMULANT",
    "output_mb": 100,
    "purity": 88,
-   "fe": 9500,
-   "ticks": 640,
+   "fe": 10500,
+   "ticks": 700,
    "hazards": {
     "fume": 2.5,
     "flammable": true,
@@ -909,6 +1050,21 @@
    }
   },
   {
+   "machine": "DRYING_OVEN",
+   "input_items": [
+    {
+     "item": "doomedbgfix:nitro_complex"
+    }
+   ],
+   "output_items": [
+    {
+     "item": "doomedbgfix:nitro_dry"
+    }
+   ],
+   "fe": 1200,
+   "ticks": 500
+  },
+  {
    "machine": "EVAPORATOR",
    "input_items": [
     {
@@ -934,7 +1090,7 @@
    "machine": "EVAPORATOR",
    "input_items": [
     {
-     "item": "doomedbgfix:nitro_complex"
+     "item": "doomedbgfix:nitro_dry"
     },
     {
      "item": "doomedmatu:electrolyte_salts"
@@ -1128,10 +1284,25 @@
    }
   },
   {
-   "machine": "RECRYSTALLIZER",
+   "machine": "DRYING_OVEN",
    "input_items": [
     {
      "item": "doomedbgfix:amio_precursor"
+    }
+   ],
+   "output_items": [
+    {
+     "item": "doomedbgfix:amio_dry"
+    }
+   ],
+   "fe": 1400,
+   "ticks": 600
+  },
+  {
+   "machine": "RECRYSTALLIZER",
+   "input_items": [
+    {
+     "item": "doomedbgfix:amio_dry"
     },
     {
      "item": "doomedmatu:reagent_solvent"
@@ -1153,7 +1324,7 @@
    "machine": "REACTOR",
    "input_items": [
     {
-     "item": "doomedbgfix:amio_precursor"
+     "item": "doomedbgfix:amio_dry"
     },
     {
      "item": "doomedmatu:reagent_catalyst"
@@ -1224,10 +1395,28 @@
    }
   },
   {
-   "machine": "RECRYSTALLIZER",
+   "machine": "DRYING_OVEN",
    "input_items": [
     {
      "item": "doomedbgfix:adrenaline_base"
+    },
+    {
+     "item": "doomedmatu:activatedcharcoal"
+    }
+   ],
+   "output_items": [
+    {
+     "item": "doomedbgfix:adrenaline_dry"
+    }
+   ],
+   "fe": 1800,
+   "ticks": 700
+  },
+  {
+   "machine": "RECRYSTALLIZER",
+   "input_items": [
+    {
+     "item": "doomedbgfix:adrenaline_dry"
     },
     {
      "item": "doomedmatu:reagent_solvent"
@@ -1249,7 +1438,7 @@
    "machine": "REACTOR",
    "input_items": [
     {
-     "item": "doomedbgfix:adrenaline_base"
+     "item": "doomedbgfix:adrenaline_dry"
     },
     {
      "item": "doomedmatu:reagent_acid"
@@ -1333,7 +1522,7 @@
      "item": "doomedbgfix:peptide_isolate"
     },
     {
-     "item": "doomedbgfix:adrenaline_base"
+     "item": "doomedbgfix:adrenaline_dry"
     },
     {
      "item": "doomedmatu:reagent_catalyst"
@@ -1380,30 +1569,29 @@
    }
   },
   {
-   "machine": "EVAPORATOR",
+   "machine": "FERMENTER",
    "input_items": [
     {
-     "item": "doomedbgfix:sedative_pure"
+     "item": "doomedbgfix:peptide_isolate",
+     "count": 2
     },
     {
-     "item": "minecraft:glow_ink_sac"
+     "item": "doomedbgfix:sedative_pure",
+     "count": 2
     }
    ],
-   "input_fluid": "doomedmatu:ethanol",
-   "input_fluid_tag": "doomedmatu:industrial_ethanol",
-   "external_fluid_quality": 70,
-   "external_fluid_chemical": 15,
-   "input_mb": 300,
+   "input_fluid": "doomedmatu:sedative",
+   "input_mb": 200,
    "output_items": [
     {
      "item": "doomedmatu:mindwipe"
     }
    ],
-   "fe": 2600,
-   "ticks": 300,
+   "fe": 7000,
+   "ticks": 1000,
    "hazards": {
-    "fume": 2.5,
-    "flammable": true
+    "pressure": 1,
+    "sealed": true
    }
   }
  ]

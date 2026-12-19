@@ -31,6 +31,12 @@ public final class ChemItems {
     public static final RegistryObject<Item> AMIO_PRECURSOR_PURE = item("amio_precursor_pure");
     public static final RegistryObject<Item> ADRENALINE_BASE = item("adrenaline_base");
     public static final RegistryObject<Item> ADRENALINE_PURE = item("adrenaline_pure");
+    public static final RegistryObject<Item> PEPTIDE_CRUDE = item("peptide_crude");
+    public static final RegistryObject<Item> SEDATIVE_DRY = item("sedative_dry");
+    public static final RegistryObject<Item> STIMULANT_DRY = item("stimulant_dry");
+    public static final RegistryObject<Item> NITRO_DRY = item("nitro_dry");
+    public static final RegistryObject<Item> AMIO_DRY = item("amio_dry");
+    public static final RegistryObject<Item> ADRENALINE_DRY = item("adrenaline_dry");
 
     private ChemItems() {}
 
