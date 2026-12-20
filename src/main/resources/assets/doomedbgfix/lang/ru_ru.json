@@ -117,5 +117,21 @@
   "tooltip.doomedbgfix.adrenaline_dry": "Сухое основание адреналина. Перекристаллизуйте до фарма-степени.",
   "fluid.doomedmatu.sedative": "Седатив",
   "message.doomedbgfix.lighter_blood_infected": "Игла чистая, но кровь внутри пакета заражена. Огонь тут не поможет.",
-  "message.doomedbgfix.lighter_clean": "Игла уже чистая. Греть нечего."
+  "message.doomedbgfix.lighter_clean": "Игла уже чистая. Греть нечего.",
+  "item.doomedbgfix.inhaler": "Ингалятор",
+  "fluid.doomedmatu.nicotine": "Чистый никотин",
+  "fluid.doomedmatu.ethylredoxrazine": "Этилредоксразин",
+  "doomedbgfix.bag.ringer_name": "Пакет раствора Рингера",
+  "doomedbgfix.bag.ringer_hint": "+1% эритроцитов за 100 мл, быстрее восстановление крови 1 мин за 100 мл",
+  "tooltip.doomedbgfix.inhaler.empty": "Пуст. Заполните в наполнителе шприцов.",
+  "tooltip.doomedbgfix.inhaler.contents": "%s: %s / %s мл",
+  "tooltip.doomedbgfix.inhaler.use": "Зажмите ПКМ, чтобы вдохнуть 5 мл (перезарядка 10 с), ПКМ по игроку, чтобы дать ему.",
+  "message.doomedbgfix.inhaler.empty": "Ингалятор пуст.",
+  "message.doomedbgfix.inhaler.refused": "Это нельзя вдыхать.",
+  "message.doomedbgfix.inhaler.done": "Вдохнули %s мл, осталось %s мл.",
+  "message.doomedbgfix.ringer": "Раствор Рингера: эритроциты +%s%%, ускоренное восстановление на %s с.",
+  "message.doomedbgfix.sedative.numb": "%s онемела (там %s мл, всего %s мл).",
+  "message.doomedbgfix.sedative.overdose": "Слишком много седатива. Всё темнеет.",
+  "message.doomedbgfix.sedative.waking": "Седатив выветривается. Вы приходите в себя.",
+  "message.doomedbgfix.redox.done": "Этилредоксразин вывел %s ед. алкоголя."
 }

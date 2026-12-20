@@ -38,7 +38,15 @@ public final class ChemItems {
     public static final RegistryObject<Item> AMIO_DRY = item("amio_dry");
     public static final RegistryObject<Item> ADRENALINE_DRY = item("adrenaline_dry");
 
+    public static final RegistryObject<Item> INHALER = custom("inhaler", InhalerItem::new);
+
     private ChemItems() {}
+
+    private static RegistryObject<Item> custom(String name, java.util.function.Supplier<Item> factory) {
+        RegistryObject<Item> ro = ITEMS.register(name, factory);
+        ALL.add(ro);
+        return ro;
+    }
 
     private static RegistryObject<Item> item(String name) {
         RegistryObject<Item> ro = ITEMS.register(name, () -> new ChemItem(name, new Item.Properties().stacksTo(64)));

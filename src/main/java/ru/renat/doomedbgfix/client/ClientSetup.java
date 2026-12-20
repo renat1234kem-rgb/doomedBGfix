@@ -16,6 +16,7 @@ import ru.renat.doomedbgfix.bag.BagVolume;
 public final class ClientSetup {
 
     public static final ResourceLocation BAG_USED = new ResourceLocation(DoomedBGFix.MODID, "bag_used");
+    public static final ResourceLocation RINGER = new ResourceLocation(DoomedBGFix.MODID, "ringer");
 
     private ClientSetup() {}
 
@@ -24,6 +25,8 @@ public final class ClientSetup {
         event.enqueueWork(() -> {
             ItemProperties.register(DoomedItems.BLOOD_BAG_HUMAN.get(), BAG_USED,
                     (stack, level, entity, seed) -> 1f - BagVolume.get(stack) / 100f);
+            ItemProperties.register(DoomedItems.SALINE.get(), RINGER,
+                    (stack, level, entity, seed) -> BagVolume.isRinger(stack) ? 1f : 0f);
             ItemProperties.register(DoomedItems.SALINE.get(), BAG_USED,
                     (stack, level, entity, seed) -> 1f - BagVolume.get(stack) / 100f);
         });

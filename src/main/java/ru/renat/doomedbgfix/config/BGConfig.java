@@ -48,6 +48,13 @@ public final class BGConfig {
     private static final ForgeConfigSpec.DoubleValue HEALTHY_ARREST_BASE;
     private static final ForgeConfigSpec.DoubleValue HEALTHY_ARREST_PER_100J;
     private static final ForgeConfigSpec.BooleanValue LIGHTER;
+    private static final ForgeConfigSpec.BooleanValue SED_REWORK;
+    private static final ForgeConfigSpec.DoubleValue SED_DECAY;
+    private static final ForgeConfigSpec.DoubleValue SED_OVERDOSE;
+    private static final ForgeConfigSpec.DoubleValue RINGER_RBC;
+    private static final ForgeConfigSpec.DoubleValue RINGER_MAX_MIN;
+    private static final ForgeConfigSpec.DoubleValue INHALER_EFF;
+    private static final ForgeConfigSpec.BooleanValue LIGHTER_IGNITE;
     private static final ForgeConfigSpec.BooleanValue MED_BAR;
     private static final ForgeConfigSpec.IntValue MED_BAR_X;
     private static final ForgeConfigSpec.IntValue MED_BAR_Y;
@@ -177,6 +184,23 @@ public final class BGConfig {
         HEALTHY_ARREST_PER_100J = b.comment("Extra seconds of arrest per 100 J of the shock.")
                 .defineInRange("healthyShockArrestPer100J", 3.0D, 0.0D, 60.0D);
         b.pop();
+        b.push("drugs");
+        SED_REWORK = b.comment("Sedative is a LOCAL anaesthetic: only the injected limb stops hurting, every limb is tracked separately, and too much in total knocks the patient out.",
+                        "false = Doomed's original sedative (opiate-like).")
+                .define("localSedative", true);
+        SED_DECAY = b.comment("Millilitres of sedative that leave each limb per minute.")
+                .defineInRange("sedativeDecayPerMinute", 1.0D, 0.05D, 60.0D);
+        SED_OVERDOSE = b.comment("Total sedative over all limbs (mL) at which the patient loses consciousness until it falls below this value.")
+                .defineInRange("sedativeOverdoseMl", 20.0D, 1.0D, 200.0D);
+        RINGER_RBC = b.comment("Red cell fraction (percent points) restored by every 100 mL of Ringer's solution from a bag.")
+                .defineInRange("ringerRbcPercentPer100Ml", 1.0D, 0.0D, 20.0D);
+        RINGER_MAX_MIN = b.comment("Ringer's regeneration buff: 1 minute per 100 mL, and this many minutes at most (it does not stack past it).")
+                .defineInRange("ringerBuffMaxMinutes", 5.0D, 1.0D, 60.0D);
+        INHALER_EFF = b.comment("Share of the dose that an inhaler delivers compared with a syringe (nicotine is unaffected).")
+                .defineInRange("inhalerEfficiency", 0.85D, 0.1D, 1.0D);
+        LIGHTER_IGNITE = b.comment("The lighter lights fires like flint and steel (campfires, candles, flammable blocks).")
+                .define("lighterIgnites", true);
+        b.pop();
         b.push("medicineBar");
         MED_BAR = b.comment("Show the quick medicine bar in the health panel (items from inventory, backpacks and medkits).")
                 .define("enabled", true);
@@ -212,6 +236,13 @@ public final class BGConfig {
     public static float healthyShockArrestSeconds() { return (float) (double) HEALTHY_ARREST_BASE.get(); }
     public static float healthyShockArrestPer100J() { return (float) (double) HEALTHY_ARREST_PER_100J.get(); }
     public static boolean lighterSterilize()       { return LIGHTER.get(); }
+    public static boolean localSedative()          { return SED_REWORK.get(); }
+    public static float sedativeDecayPerMinute()   { return (float) (double) SED_DECAY.get(); }
+    public static float sedativeOverdoseMl()       { return (float) (double) SED_OVERDOSE.get(); }
+    public static float ringerRbcPer100Ml()        { return (float) (double) RINGER_RBC.get() / 100.0f; }
+    public static float ringerBuffMaxMinutes()     { return (float) (double) RINGER_MAX_MIN.get(); }
+    public static float inhalerEfficiency()        { return (float) (double) INHALER_EFF.get(); }
+    public static boolean lighterIgnites()         { return LIGHTER_IGNITE.get(); }
     public static boolean medicineBarEnabled()     { return MED_BAR.get(); }
     public static int medicineBarX()               { return MED_BAR_X.get(); }
     public static int medicineBarY()               { return MED_BAR_Y.get(); }

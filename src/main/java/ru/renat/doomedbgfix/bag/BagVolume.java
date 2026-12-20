@@ -28,6 +28,17 @@ public final class BagVolume {
         return !s.isEmpty() && s.is(DoomedItems.SALINE.get());
     }
 
+    /** A saline bag that was filled from a Ringer's solution barrel (the bag stores the fluid it was filled with). */
+    public static boolean isRinger(ItemStack s) {
+        if (!isSaline(s) || !s.hasTag()) return false;
+        String name = s.getTag().getCompound("Fluid").getString("FluidName");
+        if (name.isEmpty()) return false;
+        net.minecraft.world.level.material.Fluid f =
+            net.minecraftforge.registries.ForgeRegistries.FLUIDS.getValue(new net.minecraft.resources.ResourceLocation(name));
+        return f != null && !ru.renat.doomedbgfix.registry.ChemFluids.isOurs(f)
+            && net.mattlives.doomedmatu.registry.DoomedFluids.drugFor(f) == net.mattlives.doomedmatu.body.DrugType.RINGERSOLUTION;
+    }
+
     public static boolean isBag(ItemStack s) {
         return isBlood(s) || isSaline(s);
     }

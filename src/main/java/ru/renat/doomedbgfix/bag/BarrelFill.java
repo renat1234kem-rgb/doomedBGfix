@@ -46,6 +46,7 @@ public final class BarrelFill {
         if (in.isEmpty()) return;
         DrugType kind = DoomedFluids.drugFor(in.getFluid());
         if (kind != DrugType.SALINE && kind != DrugType.RINGERSOLUTION) return;
+        if (ru.renat.doomedbgfix.registry.ChemFluids.isOurs(in.getFluid())) return;
 
         int perBag = BGConfig.barrelMbPerBag();
         int want = Math.max(1, Math.round(perBag * missing / (float) BagVolume.FULL));

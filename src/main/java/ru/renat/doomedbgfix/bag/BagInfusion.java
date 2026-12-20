@@ -102,6 +102,7 @@ public final class BagInfusion {
         if (blood) {
             transfuse(healer, patient, data, part, bag, frac);
         } else {
+            if (BagVolume.isRinger(bag)) RingerBuff.apply(patient, data, BagVolume.mlFor(capacityMl, use));
             data.setBloodVolume(data.getBloodVolume() + 0.5f * frac);
             data.setBloodViscosity(data.getBloodViscosity() - 40f * frac);
             Consumption.drink(patient, data, 60f * frac);

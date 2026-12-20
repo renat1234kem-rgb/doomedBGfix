@@ -220,6 +220,10 @@
     {
       "id": "doomedmatu:bloodbaghuman",
       "required": false
+    },
+    {
+      "id": "doomedbgfix:inhaler",
+      "required": false
     }
   ]
 }

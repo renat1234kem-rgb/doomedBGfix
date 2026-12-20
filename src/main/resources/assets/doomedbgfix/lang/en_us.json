@@ -117,5 +117,21 @@
   "tooltip.doomedbgfix.adrenaline_dry": "Dried adrenaline base. Recrystallize it into the pharma grade.",
   "fluid.doomedmatu.sedative": "Sedative",
   "message.doomedbgfix.lighter_blood_infected": "The needle is clean, but the blood inside the bag is infected. Fire cannot fix that.",
-  "message.doomedbgfix.lighter_clean": "The needle is already clean. Nothing to heat."
+  "message.doomedbgfix.lighter_clean": "The needle is already clean. Nothing to heat.",
+  "item.doomedbgfix.inhaler": "Inhaler",
+  "fluid.doomedmatu.nicotine": "Pure Nicotine",
+  "fluid.doomedmatu.ethylredoxrazine": "Ethylredoxrazine",
+  "doomedbgfix.bag.ringer_name": "Ringer's Solution Bag",
+  "doomedbgfix.bag.ringer_hint": "+1% red cells per 100 mL, faster blood recovery for 1 min per 100 mL",
+  "tooltip.doomedbgfix.inhaler.empty": "Empty. Fill it in a syringe filler.",
+  "tooltip.doomedbgfix.inhaler.contents": "%s: %s / %s mL",
+  "tooltip.doomedbgfix.inhaler.use": "Hold right click to inhale 5 mL (10 s recharge), right click a player to give it.",
+  "message.doomedbgfix.inhaler.empty": "The inhaler is empty.",
+  "message.doomedbgfix.inhaler.refused": "That cannot be inhaled.",
+  "message.doomedbgfix.inhaler.done": "Inhaled %s mL, %s mL left.",
+  "message.doomedbgfix.ringer": "Ringer's solution: red cells +%s%%, faster recovery for %s s.",
+  "message.doomedbgfix.sedative.numb": "%s is numb (%s mL there, %s mL in total).",
+  "message.doomedbgfix.sedative.overdose": "Too much sedative. Everything goes dark.",
+  "message.doomedbgfix.sedative.waking": "The sedative thins out. You come round.",
+  "message.doomedbgfix.redox.done": "Ethylredoxrazine cleared %s units of alcohol."
 }

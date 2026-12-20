@@ -1593,6 +1593,105 @@
     "pressure": 1,
     "sealed": true
    }
+  },
+  {
+   "machine": "EVAPORATOR",
+   "input_items": [
+    {
+     "item": "doomedmatu:reagent_base",
+     "count": 2
+    },
+    {
+     "item": "doomedmatu:reagent_acid"
+    }
+   ],
+   "input_fluid": "doomedmatu:ethanol",
+   "input_fluid_tag": "doomedmatu:industrial_ethanol",
+   "external_fluid_quality": 70,
+   "external_fluid_chemical": 15,
+   "input_mb": 100,
+   "output_fluid": "doomedbgfix:nicotine",
+   "output_mb": 15,
+   "purity": 52,
+   "fe": 2000,
+   "ticks": 260,
+   "hazards": {
+    "fume": 3.0,
+    "flammable": true,
+    "corrosive": 1
+   }
+  },
+  {
+   "machine": "EVAPORATOR",
+   "input_items": [
+    {
+     "item": "doomedmatu:reagent_catalyst"
+    },
+    {
+     "item": "doomedmatu:reagent_acetyl",
+     "count": 2
+    }
+   ],
+   "input_fluid": "doomedmatu:distilled_water",
+   "input_mb": 100,
+   "output_fluid": "doomedbgfix:nicotine",
+   "output_mb": 15,
+   "purity": 90,
+   "fe": 3200,
+   "ticks": 360,
+   "hazards": {
+    "fume": 2.0,
+    "flammable": true,
+    "corrosive": 1
+   }
+  },
+  {
+   "machine": "SLAKING_VAT",
+   "input_items": [
+    {
+     "item": "doomedmatu:reagent_base"
+    },
+    {
+     "item": "doomedmatu:reagent_acetyl"
+    }
+   ],
+   "input_fluid": "doomedmatu:ethanol",
+   "input_fluid_tag": "doomedmatu:industrial_ethanol",
+   "external_fluid_quality": 70,
+   "external_fluid_chemical": 15,
+   "input_mb": 200,
+   "output_fluid": "doomedbgfix:ethylredoxrazine",
+   "output_mb": 50,
+   "purity": 48,
+   "fe": 2400,
+   "ticks": 300,
+   "hazards": {
+    "fume": 2.0,
+    "flammable": true,
+    "corrosive": 1
+   }
+  },
+  {
+   "machine": "EVAPORATOR",
+   "input_items": [
+    {
+     "item": "doomedmatu:reagent_catalyst"
+    },
+    {
+     "item": "doomedmatu:activatedcharcoal"
+    }
+   ],
+   "input_fluid": "doomedmatu:distilled_water",
+   "input_mb": 200,
+   "output_fluid": "doomedbgfix:ethylredoxrazine",
+   "output_mb": 50,
+   "purity": 88,
+   "fe": 3600,
+   "ticks": 420,
+   "hazards": {
+    "fume": 1.5,
+    "flammable": true
+   }
   }
  ]
 }

@@ -20,7 +20,7 @@ import ru.renat.doomedbgfix.config.BGConfig;
 
 public final class LighterSterilize {
 
-    private static boolean isNeedleItem(ItemStack stack) {
+    static boolean isNeedleItem(ItemStack stack) {
         if (stack.isEmpty()) return false;
         Item item = stack.getItem();
         return item instanceof FluidSyringeItem || item instanceof BloodBagItem
