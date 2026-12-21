@@ -7,7 +7,7 @@ public enum CutLayer {
     FAT   (0.10f, 0.20f, 1.25f),
     MUSCLE(0.20f, 0.34f, 1.80f),
     BONE  (0.34f, 0.66f, 4.50f),
-    EXIT  (0.66f, 1.00f, 2.00f);
+    EXIT  (0.66f, 1.00f, 1.15f);
 
     public final float start;
     public final float end;
