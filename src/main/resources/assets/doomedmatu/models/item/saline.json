@@ -21,33 +21,6 @@
         "doomedbgfix:bag_used": 0.8
       },
       "model": "doomedbgfix:item/saline_25"
-    },
-    {
-      "predicate": {
-        "doomedbgfix:ringer": 1
-      },
-      "model": "doomedbgfix:item/ringer"
-    },
-    {
-      "predicate": {
-        "doomedbgfix:ringer": 1,
-        "doomedbgfix:bag_used": 0.2
-      },
-      "model": "doomedbgfix:item/ringer_75"
-    },
-    {
-      "predicate": {
-        "doomedbgfix:ringer": 1,
-        "doomedbgfix:bag_used": 0.5
-      },
-      "model": "doomedbgfix:item/ringer_50"
-    },
-    {
-      "predicate": {
-        "doomedbgfix:ringer": 1,
-        "doomedbgfix:bag_used": 0.8
-      },
-      "model": "doomedbgfix:item/ringer_25"
     }
   ]
 }

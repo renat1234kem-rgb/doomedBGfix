@@ -32,7 +32,8 @@ public final class BarrelFill {
 
         ItemStack held = event.getItemStack();
         boolean empty = held.is(DoomedItems.EMPTY_BLOOD_BAG.get());
-        boolean saline = held.is(DoomedItems.SALINE.get());
+        boolean heldRinger = held.getItem() instanceof ru.renat.doomedbgfix.registry.RingerBagItem;
+        boolean saline = heldRinger || held.getItem() == DoomedItems.SALINE.get();
         if (!empty && !saline) return;
 
         int missing = empty ? BagVolume.FULL : BagVolume.FULL - BagVolume.get(held);
@@ -47,6 +48,8 @@ public final class BarrelFill {
         DrugType kind = DoomedFluids.drugFor(in.getFluid());
         if (kind != DrugType.SALINE && kind != DrugType.RINGERSOLUTION) return;
         if (ru.renat.doomedbgfix.registry.ChemFluids.isOurs(in.getFluid())) return;
+        boolean ringerBarrel = kind == DrugType.RINGERSOLUTION;
+        if (saline && heldRinger != ringerBarrel) return;
 
         int perBag = BGConfig.barrelMbPerBag();
         int want = Math.max(1, Math.round(perBag * missing / (float) BagVolume.FULL));
@@ -62,7 +65,7 @@ public final class BarrelFill {
         int units = Math.max(1, Math.round(BagVolume.FULL * drained.getAmount() / (float) perBag));
 
         if (empty) {
-            ItemStack full = new ItemStack(DoomedItems.SALINE.get());
+            ItemStack full = new ItemStack(ringerBarrel ? ru.renat.doomedbgfix.registry.ChemItems.RINGER_BAG.get() : DoomedItems.SALINE.get());
             CompoundTag fluid = new CompoundTag();
             fluid.putInt("Amount", drained.getAmount());
             fluid.putString("FluidName", String.valueOf(ForgeRegistries.FLUIDS.getKey(drained.getFluid())));

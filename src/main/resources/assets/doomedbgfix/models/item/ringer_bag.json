@@ -1,0 +1,26 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "doomedbgfix:item/ringer"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "doomedbgfix:bag_used": 0.2
+      },
+      "model": "doomedbgfix:item/ringer_75"
+    },
+    {
+      "predicate": {
+        "doomedbgfix:bag_used": 0.5
+      },
+      "model": "doomedbgfix:item/ringer_50"
+    },
+    {
+      "predicate": {
+        "doomedbgfix:bag_used": 0.8
+      },
+      "model": "doomedbgfix:item/ringer_25"
+    }
+  ]
+}

@@ -224,6 +224,10 @@
     {
       "id": "doomedbgfix:inhaler",
       "required": false
+    },
+    {
+      "id": "doomedbgfix:ringer_bag",
+      "required": false
     }
   ]
 }

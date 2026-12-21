@@ -21,7 +21,7 @@ public final class ChemFluids {
     public static final DeferredRegister<Fluid> FLUIDS =
         DeferredRegister.create(ForgeRegistries.FLUIDS, DoomedBGFix.MODID);
 
-    private static final RegistryObject<ForgeFlowingFluid>[] NICOTINE = register("nicotine", 0xE9DB8C);
+    private static final RegistryObject<ForgeFlowingFluid>[] NICOTINE = register("nicotine", 0xA9ADB2);
     private static final RegistryObject<ForgeFlowingFluid>[] REDOX = register("ethylredoxrazine", 0x1E5C30);
 
     private ChemFluids() {}

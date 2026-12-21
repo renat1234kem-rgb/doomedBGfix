@@ -36,7 +36,7 @@ public final class CutMath {
             case SKIN   -> 0.35f + 0.65f * clamp01(t.skin() / 100f);
             case FAT    -> 1.0f;
             case MUSCLE -> 0.40f + 0.60f * clamp01(t.muscle() / 100f);
-            case EXIT   -> 0.40f + 0.60f * clamp01(t.muscle() / 100f);
+            case EXIT   -> 0.50f + 0.50f * clamp01(t.muscle() / 100f);
             case BONE   -> (t.fractured() ? 0.45f : 1.0f) * (t.saw() ? 1.0f : 2.2f) * Math.max(0.2f, t.boneScale());
         };
         return Math.max(0.05f, l.resistance * k);

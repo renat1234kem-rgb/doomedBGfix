@@ -4,9 +4,12 @@ import net.mattlives.doomedmatu.body.BodyPart;
 import net.mattlives.doomedmatu.body.ConsentGate;
 import net.mattlives.doomedmatu.body.DrugType;
 import net.mattlives.doomedmatu.body.OpioidPolicy;
+import net.mattlives.doomedmatu.body.Organ;
+import net.mattlives.doomedmatu.body.OrganState;
 import net.mattlives.doomedmatu.body.TreatmentKind;
 import net.mattlives.doomedmatu.capability.DoomedData;
 import net.mattlives.doomedmatu.capability.DoomedDataUtil;
+import net.mattlives.doomedmatu.fluid.ChemistryFluidData;
 import net.mattlives.doomedmatu.fluid.Purity;
 import net.mattlives.doomedmatu.registry.DoomedFluids;
 import net.minecraft.network.chat.Component;
@@ -30,7 +33,7 @@ public final class Inhalation {
     /** Drugs that make sense to breathe in. Everything else (epinephrine, sedative, creams, IV fluids, ...) is refused. */
     private static final Set<DrugType> INHALABLE = EnumSet.of(
         DrugType.OPIUM, DrugType.MORPHINE, DrugType.FENTANYL, DrugType.HEROIN,
-        DrugType.STIMULANT, DrugType.NALOXONE, DrugType.OXYLINE);
+        DrugType.STIMULANT, DrugType.NALOXONE, DrugType.OXYLINE, DrugType.AMIODARONE);
 
     private Inhalation() {}
 
@@ -79,12 +82,31 @@ public final class Inhalation {
                 return false;
             }
         }
+        impurities(data, drained);
         patient.level().playSound(null, patient.getX(), patient.getY() + 1.4, patient.getZ(),
             SoundEvents.BOTTLE_EMPTY, SoundSource.PLAYERS, 0.5f, 1.7f);
         say(healer, "message.doomedbgfix.inhaler.done", drained.getAmount(), handler.getFluidInTank(0).getAmount());
         DoomedDataUtil.sync(patient);
         if (healer != patient) DoomedDataUtil.sync(healer);
         return true;
+    }
+
+    /**
+     * Doomed injects dirt as nausea (0.4 per mL times the impurity) and as infection at the needle site. Breathing it in
+     * has no needle site, so the microbes and chemical residue hit the lungs instead, in proportion to the contamination.
+     */
+    private static void impurities(DoomedData data, FluidStack dose) {
+        float mb = dose.getAmount();
+        float dirt = (100 - Math.max(0, Math.min(100, Purity.get(dose)))) / 100.0f;
+        if (dirt > 0.0f) data.addSicknessAmount(mb * 0.4f * dirt);
+        float microbial = ChemistryFluidData.microbial(dose);
+        float chemical = ChemistryFluidData.chemical(dose);
+        float damage = (microbial + 0.4f * chemical) / 100.0f * mb * 0.8f;
+        if (damage <= 0.05f) return;
+        for (Organ lung : new Organ[] {Organ.LUNG_LEFT, Organ.LUNG_RIGHT}) {
+            OrganState state = data.getOrgan(lung);
+            state.setCondition(state.getCondition() - damage);
+        }
     }
 
     private static void say(ServerPlayer sp, String key, Object... args) {

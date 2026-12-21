@@ -1598,11 +1598,11 @@
    "machine": "EVAPORATOR",
    "input_items": [
     {
-     "item": "doomedmatu:reagent_base",
-     "count": 2
+     "item": "doomedmatu:woundwort_leaf",
+     "count": 3
     },
     {
-     "item": "doomedmatu:reagent_acid"
+     "item": "doomedmatu:reagent_base"
     }
    ],
    "input_fluid": "doomedmatu:ethanol",
@@ -1612,11 +1612,11 @@
    "input_mb": 100,
    "output_fluid": "doomedbgfix:nicotine",
    "output_mb": 15,
-   "purity": 52,
+   "purity": 50,
    "fe": 2000,
    "ticks": 260,
    "hazards": {
-    "fume": 3.0,
+    "fume": 2.5,
     "flammable": true,
     "corrosive": 1
    }
@@ -1625,18 +1625,18 @@
    "machine": "EVAPORATOR",
    "input_items": [
     {
-     "item": "doomedmatu:reagent_catalyst"
+     "item": "doomedmatu:woundwort_leaf",
+     "count": 3
     },
     {
-     "item": "doomedmatu:reagent_acetyl",
-     "count": 2
+     "item": "doomedmatu:reagent_solvent"
     }
    ],
    "input_fluid": "doomedmatu:distilled_water",
    "input_mb": 100,
    "output_fluid": "doomedbgfix:nicotine",
    "output_mb": 15,
-   "purity": 90,
+   "purity": 88,
    "fe": 3200,
    "ticks": 360,
    "hazards": {

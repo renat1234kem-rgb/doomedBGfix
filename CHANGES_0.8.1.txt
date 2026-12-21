@@ -1,0 +1,23 @@
+0.8.1
+
+Ringer's solution bag is its own item now (doomedbgfix:ringer_bag)
+- Whiter sprite with four states, own name. An empty bag clicked on a barrel of Ringer's solution becomes a Ringer bag, on a barrel of saline a saline bag. A half-used bag can only be topped up from a barrel of its own kind.
+- Everything Doomed does with a saline bag works with it: ItemStackMixin makes ItemStack.is(saline) true for it, and two small redirects (StatusPanelHeldMixin, SeveredRouterHeldMixin) fix the two client checks that compare the item itself.
+- Effects are unchanged: +1% red cells per 100 mL, regeneration buff 1 min per 100 mL, 5 min at most.
+- Bags filled in 0.8.0 (saline item holding Ringer's solution) stay ordinary saline bags; empty them and fill new ones.
+- JEI information pages for the saline bag, the Ringer bag and the inhaler explain how to fill them (JeiHints plugin).
+
+Pure nicotine
+- Colour is grey now (colourless, oily).
+- Recipes use woundwort leaves like the cigarette pack does: 3 leaves + base reagent + ethanol (Evaporator, 50%), or 3 leaves + solvent reagent + distilled water (Evaporator, 88%). 15 mL per batch.
+
+Inhaler
+- The dirt of the chemical counts: impurity gives nausea like a syringe does (0.4 per mL times the impurity), and the microbes and chemical residue damage both lungs in proportion to the contamination (instead of an infection at a needle site).
+- Amiodarone can be put into the inhaler.
+
+Amputation
+- The soft tissue behind the bone is harder to cut: resistance 1.0 -> 2.0, and it no longer collapses to half once the muscle has been damaged (factor 0.40 + 0.60*muscle -> 0.50 + 0.50*muscle).
+
+Eye operation
+- The cutting sound plays every 1.1 s instead of every 0.22 s (0.45 s when installing), a little quieter.
+- The stage name and the vitals line no longer overlap the hint and the Esc line.

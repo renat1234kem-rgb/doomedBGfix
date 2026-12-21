@@ -121,7 +121,6 @@
   "item.doomedbgfix.inhaler": "Ингалятор",
   "fluid.doomedmatu.nicotine": "Чистый никотин",
   "fluid.doomedmatu.ethylredoxrazine": "Этилредоксразин",
-  "doomedbgfix.bag.ringer_name": "Пакет раствора Рингера",
   "doomedbgfix.bag.ringer_hint": "+1% эритроцитов за 100 мл, быстрее восстановление крови 1 мин за 100 мл",
   "tooltip.doomedbgfix.inhaler.empty": "Пуст. Заполните в наполнителе шприцов.",
   "tooltip.doomedbgfix.inhaler.contents": "%s: %s / %s мл",
@@ -133,5 +132,9 @@
   "message.doomedbgfix.sedative.numb": "%s онемела (там %s мл, всего %s мл).",
   "message.doomedbgfix.sedative.overdose": "Слишком много седатива. Всё темнеет.",
   "message.doomedbgfix.sedative.waking": "Седатив выветривается. Вы приходите в себя.",
-  "message.doomedbgfix.redox.done": "Этилредоксразин вывел %s ед. алкоголя."
+  "message.doomedbgfix.redox.done": "Этилредоксразин вывел %s ед. алкоголя.",
+  "item.doomedbgfix.ringer_bag": "Пакет раствора Рингера",
+  "doomedbgfix.jei.saline": "Пустой пакет наполняется ПКМ по бочке с физраствором. Нужна бочка с жидкостью: пакет забирает столько, сколько в него входит, а частично использованный пакет можно долить так же.",
+  "doomedbgfix.jei.ringer": "Наполните пустой пакет из бочки с раствором Рингера (ПКМ пакетом по бочке). Даёт +1% эритроцитов за 100 мл и ускоренное восстановление крови на 1 минуту за 100 мл (не больше 5 минут).",
+  "doomedbgfix.jei.inhaler": "Заполняется в наполнителе шприцов. 15 мл, 5 мл за использование."
 }

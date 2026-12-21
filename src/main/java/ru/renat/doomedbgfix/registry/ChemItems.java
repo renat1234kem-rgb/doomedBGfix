@@ -39,6 +39,7 @@ public final class ChemItems {
     public static final RegistryObject<Item> ADRENALINE_DRY = item("adrenaline_dry");
 
     public static final RegistryObject<Item> INHALER = custom("inhaler", InhalerItem::new);
+    public static final RegistryObject<Item> RINGER_BAG = custom("ringer_bag", RingerBagItem::new);
 
     private ChemItems() {}
 

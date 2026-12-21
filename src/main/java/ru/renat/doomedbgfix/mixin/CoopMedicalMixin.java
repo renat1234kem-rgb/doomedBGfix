@@ -19,7 +19,7 @@ public abstract class CoopMedicalMixin {
     private static void bg$bagVolume(ItemStack held, DrugType drug, CallbackInfoReturnable<Integer> cir) {
         if (!BGConfig.bagPartialUse()) return;
         boolean blood = drug == DrugType.BLOOD && held.getItem() instanceof BloodBagItem;
-        boolean saline = drug == DrugType.SALINE && held.is(DoomedItems.SALINE.get());
+        boolean saline = drug == DrugType.SALINE && BagVolume.isSaline(held);
         if (blood || saline) cir.setReturnValue(BagVolume.get(held));
     }
 }

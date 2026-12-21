@@ -17,7 +17,8 @@
     "FluidCompatMixin",
     "SyringeCompatMixin",
     "SyringeFillerMixin",
-    "MedkitFilterMixin"
+    "MedkitFilterMixin",
+    "ItemStackMixin"
   ],
   "client": [
     "PuppetSpritesMixin",
@@ -28,7 +29,9 @@
     "DoomedAmbientAudioMixin",
     "MachineScreenMixin",
     "StatusPanelScreenMenuMixin",
-    "ChemCategoryMixin"
+    "ChemCategoryMixin",
+    "StatusPanelHeldMixin",
+    "SeveredRouterHeldMixin"
   ],
   "injectors": {
     "defaultRequire": 1

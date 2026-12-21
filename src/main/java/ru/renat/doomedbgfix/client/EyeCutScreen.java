@@ -234,12 +234,12 @@ public final class EyeCutScreen extends DoomedScreen {
 
         float after = EyeCutModel.total(server, mode);
         long now = System.currentTimeMillis();
-        if (after > before + 1.0E-4f && now - lastSoundMs >= 220L) {
+        if (after > before + 1.0E-4f && now - lastSoundMs >= (mode == EyeCutModel.MODE_INSTALL ? 450L : 1100L)) {
             lastSoundMs = now;
             if (mode == EyeCutModel.MODE_INSTALL) {
                 ClientSfx.play(DoomedSounds.BEEP1.get(), 0.25f, 0.8f + after * 0.5f);
             } else {
-                ClientSfx.play(DoomedSounds.CUTEYE.get(), 0.7f, 0.4f);
+                ClientSfx.play(DoomedSounds.CUTEYE.get(), 0.5f, 0.4f);
 
                 if (patientId == -1) winceFlash(Math.min(0.55f, 0.15f + after * 0.4f));
             }
@@ -406,7 +406,7 @@ public final class EyeCutScreen extends DoomedScreen {
     }
 
     private void drawHud(GuiGraphics gg) {
-        int y = (int) (CY + R + 168);
+        int y = (int) (CY + R + 126);
         String stageName = Component.translatable(keyPrefix() + "stage." + stage).getString();
         gg.drawCenteredString(this.font, stageName + "   " + Math.round(EyeCutModel.total(shown, mode) * 100f) + "%",
                 (int) CX, y, 0xFFE8E0D0);

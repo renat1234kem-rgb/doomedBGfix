@@ -12,8 +12,6 @@ public final class BagTooltip {
     public void onTooltip(ItemTooltipEvent event) {
         if (!BGConfig.bagPartialUse() || !BagVolume.isBag(event.getItemStack())) return;
         if (BagVolume.isRinger(event.getItemStack()) && !event.getToolTip().isEmpty()) {
-            event.getToolTip().set(0, Component.translatable("doomedbgfix.bag.ringer_name")
-                    .withStyle(ChatFormatting.WHITE));
             event.getToolTip().add(1, Component.translatable("doomedbgfix.bag.ringer_hint").withStyle(ChatFormatting.AQUA));
         }
         int cap = BagVolume.capacityMl(event.getItemStack());
