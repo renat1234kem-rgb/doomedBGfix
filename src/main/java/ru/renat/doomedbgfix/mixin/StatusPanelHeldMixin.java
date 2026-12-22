@@ -14,7 +14,7 @@ import ru.renat.doomedbgfix.registry.RingerBagItem;
 public abstract class StatusPanelHeldMixin {
 
     @Redirect(method = "routeHeldTreatment(Lnet/mattlives/doomedmatu/body/BodyPart;Lnet/minecraft/world/item/ItemStack;)Z",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;getItem()Lnet/minecraft/world/item/Item;", ordinal = 7),
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;getItem()Lnet/minecraft/world/item/Item;", ordinal = 7, remap = true),
             remap = false)
     private Item bg$ringerAsSaline(ItemStack held) {
         Item item = held.getItem();

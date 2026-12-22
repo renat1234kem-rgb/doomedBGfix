@@ -1,7 +1,0 @@
-0.8.2
-
-Build fix
-- 0.8.1 failed the unit test CutMathTest.totalWorkIsCloseToVanilla (the healthy limb needs 2.0 - 2.5 units of cutting work; my amputation change made it 2.60).
-- The real problem was that the soft tissue behind the bone became much easier once the muscle was damaged (factor 0.40 + 0.60 * muscle, about 0.49 in practice). Now: factor 0.85 + 0.15 * muscle and resistance 1.15 (was 1.0).
-- A healthy limb still totals 2.31 units (passes), and behind the bone the cut is about twice as hard as before (0.34 vs 0.17 units).
-- All seven CutMathTest assertions were re-run against the new numbers.
