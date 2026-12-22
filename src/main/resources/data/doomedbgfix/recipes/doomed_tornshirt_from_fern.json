@@ -1,16 +1,14 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "ingredients": [
-    {
-      "item": "doomedmatu:fern_fibre"
-    },
-    {
-      "item": "doomedmatu:fern_fibre"
-    },
-    {
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "FF",
+    "FF"
+  ],
+  "key": {
+    "F": {
       "item": "doomedmatu:fern_fibre"
     }
-  ],
+  },
   "result": {
     "item": "doomedmatu:tornshirt"
   }

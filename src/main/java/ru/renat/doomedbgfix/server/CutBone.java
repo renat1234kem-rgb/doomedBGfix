@@ -26,20 +26,12 @@ public final class CutBone {
 
     public static void tick(DoomedData data, BodyPart part, LimbCut cut) {
         LimbData limb = data.getLimb(part);
-        if (limb.isDismembered() || cut.depth() <= CutLayer.BONE.start) return;
-
-        if (cut.boneThrough()) {
-            if (limb.getBone() != BoneState.FRACTURED) limb.setBone(BoneState.FRACTURED);
-            limb.setBoneHealTicks(0);
-            return;
-        }
-
+        if (limb.isDismembered()) return;
         if (limb.getBone() != BoneState.FRACTURED) {
-            cut.clampToBoneStart();
+            cut.boneRestored();
             return;
         }
         int required = CutBridge.requiredBoneTicks(data, limb);
-        float healed = required <= 0 ? 1f : (float) limb.getBoneHealTicks() / (float) required;
-        cut.syncBone(1f - CutLayer.clamp01(healed));
+        cut.boneHealed(required <= 0 ? 1f : CutLayer.clamp01((float) limb.getBoneHealTicks() / (float) required));
     }
 }

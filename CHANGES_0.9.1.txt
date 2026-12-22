@@ -1,0 +1,2 @@
+0.9.1
+- A sawed-through bone can be welded or heal again; bone healing now rolls the cut back.

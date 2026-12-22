@@ -21,7 +21,10 @@ public final class CutMath {
         return new Tissue(skin, muscle, fractured, saw, 1f);
     }
 
+    public static final float SKIN_CLOSED = 90f;
+
     public static float freeDepth(float skin, float muscle) {
+        if (skin >= SKIN_CLOSED) return 0f;
         float s = clamp01(1f - skin / 100f);
         float m = clamp01(1f - muscle / 100f);
         float d = CutLayer.SKIN.span() * s

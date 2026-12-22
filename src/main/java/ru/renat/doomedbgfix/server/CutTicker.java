@@ -26,6 +26,8 @@ public final class CutTicker {
         LocalAnesthesia.tick(sp, CutBridge.data(sp));
         EthylRedox.tick(sp, CutBridge.data(sp));
         RingerBuff.tick(sp, CutBridge.data(sp));
+        NapPose.tick(sp, CutBridge.data(sp));
+        StatusSync.tick(sp, CutBridge.data(sp));
     }
 
     @SubscribeEvent
@@ -36,6 +38,8 @@ public final class CutTicker {
         BandageRework.forget(id);
         DefibTuning.forget(id);
         PatientRefresh.forget(id);
+        NapPose.forget(id);
+        StatusSync.forget(id);
     }
 
     @SubscribeEvent
@@ -45,5 +49,7 @@ public final class CutTicker {
         BandageRework.clear();
         DefibTuning.clear();
         PatientRefresh.clear();
+        NapPose.clear();
+        StatusSync.clear();
     }
 }

@@ -71,6 +71,9 @@ public final class CutSessions {
         LimbCut cut = CutCapability.cut(patient, part);
         LimbData limb = pd.getLimb(part);
 
+        CutBone.tick(pd, part, cut);
+        cut.closeIfHealed(limb.getSkinHealth(), now);
+
         float free = CutMath.freeDepth(limb.getSkinHealth(), limb.getMuscleHealth());
         if (cut.depth() < free) cut.setDepth(free, now);
 
@@ -188,6 +191,7 @@ public final class CutSessions {
                 continue;
             }
             cut.decayByRegen(limb.getSkinHealth(), limb.getMuscleHealth(), BGConfig.decayScale());
+            cut.closeIfHealed(limb.getSkinHealth(), now);
             CutBone.tick(data, part, cut);
             if (cut.depth() <= 0.001f && CutWounds.find(data, part, cut) == null) cut.reset();
             if (session != null && session.part == part && now % 20L == 0L) {

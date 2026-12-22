@@ -4,6 +4,8 @@ import net.minecraft.nbt.CompoundTag;
 
 public final class LimbCut {
 
+    public static final float BONE_KNIT = 0.02f;
+
     private float depth;
     private long lastTouchTick;
     private long woundId;
@@ -21,12 +23,11 @@ public final class LimbCut {
 
     public boolean boneThrough() { return boneThrough; }
 
-    private float floor() { return boneThrough ? CutLayer.BONE.end : 0f; }
-
     public void setDepth(float d, long tick) {
         float v = CutLayer.clamp01(d);
         if (v >= CutLayer.BONE.end) boneThrough = true;
-        this.depth = Math.max(floor(), v);
+        else if (boneThrough && v > CutLayer.BONE.start) v = CutLayer.BONE.end;
+        this.depth = v;
         if (this.depth > 0f) this.lastTouchTick = tick;
     }
 
@@ -35,22 +36,26 @@ public final class LimbCut {
     public void decayByRegen(float skinNow, float muscleNow, float scale) {
         if (lastSkin >= 0f) {
             float regen = Math.max(0f, skinNow - lastSkin) + Math.max(0f, muscleNow - lastMuscle);
-            if (regen > 0f) depth = Math.max(floor(), depth - regen / 200f * scale);
+            if (regen > 0f) depth = Math.max(0f, depth - regen / 200f * scale);
         }
         lastSkin = skinNow;
         lastMuscle = muscleNow;
     }
 
-    public void syncBone(float boneProgress) {
-        if (boneThrough) return;
-        float target = CutLayer.BONE.start + CutLayer.clamp01(boneProgress) * CutLayer.BONE.span();
-        if (depth > CutLayer.BONE.start && target < depth) {
-            depth = Math.max(CutLayer.BONE.start, target);
-        }
+    public void closeIfHealed(float skinNow, long now) {
+        if (skinNow >= CutMath.SKIN_CLOSED && depth >= CutLayer.FAT.end && now - lastTouchTick > 100L) depth = 0f;
     }
 
-    public void clampToBoneStart() {
-        if (!boneThrough && depth > CutLayer.BONE.start) depth = CutLayer.BONE.start;
+    public void boneRestored() {
+        boneThrough = false;
+        if (depth > CutLayer.BONE.start) depth = CutLayer.BONE.start;
+    }
+
+    public void boneHealed(float healed) {
+        if (boneThrough && healed < BONE_KNIT) return;
+        boneThrough = false;
+        float target = CutLayer.BONE.start + (1f - CutLayer.clamp01(healed)) * CutLayer.BONE.span();
+        if (depth > target) depth = target;
     }
 
     public void reset() {
@@ -72,7 +77,6 @@ public final class LimbCut {
         lastTouchTick = t.getLong("touch");
         woundId = Math.max(0L, t.getLong("wound"));
         boneThrough = t.getBoolean("boneThrough") || depth >= CutLayer.BONE.end;
-        if (boneThrough && depth < CutLayer.BONE.end) depth = CutLayer.BONE.end;
         lastSkin = -1f;
         lastMuscle = -1f;
     }

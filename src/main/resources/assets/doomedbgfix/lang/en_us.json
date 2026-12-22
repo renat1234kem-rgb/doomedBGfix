@@ -121,7 +121,7 @@
   "item.doomedbgfix.inhaler": "Inhaler",
   "fluid.doomedmatu.nicotine": "Pure Nicotine",
   "fluid.doomedmatu.ethylredoxrazine": "Ethylredoxrazine",
-  "doomedbgfix.bag.ringer_hint": "+1% red cells per 100 mL, faster blood recovery for 1 min per 100 mL",
+  "doomedbgfix.bag.ringer_hint": "+1% red cells per 100 mL.\nFaster blood recovery:\n1 minute per 100 mL, 5 minutes at most.",
   "tooltip.doomedbgfix.inhaler.empty": "Empty. Fill it in a syringe filler.",
   "tooltip.doomedbgfix.inhaler.contents": "%s: %s / %s mL",
   "tooltip.doomedbgfix.inhaler.use": "Hold right click to inhale 5 mL (10 s recharge), right click a player to give it.",
@@ -136,5 +136,12 @@
   "item.doomedbgfix.ringer_bag": "Ringer's Solution Bag",
   "doomedbgfix.jei.saline": "Empty IV bags are filled by right-clicking a barrel of saline with them. Only a barrel with the fluid works: the bag takes the amount it holds, and a half-used bag can be topped up the same way.",
   "doomedbgfix.jei.ringer": "Fill an empty IV bag from a barrel of Ringer's solution (right click the barrel with the bag). It gives +1% red cells per 100 mL and faster blood recovery for 1 minute per 100 mL (5 minutes at most).",
-  "doomedbgfix.jei.inhaler": "Fill it in a syringe filler. 15 mL, 5 mL per use."
+  "doomedbgfix.jei.inhaler": "Fill it in a syringe filler. 15 mL, 5 mL per use.",
+  "doomedbgfix.status.ringer": "Ringer %s · blood +%s L/min · red cells +%s%%/min",
+  "doomedbgfix.status.blood": "Now: blood %s L · red cells %s%%",
+  "doomedbgfix.status.pump": "Heart stopped — pump running %s",
+  "doomedbgfix.nap.wake": "Shift — wake up",
+  "doomedbgfix.barrel.empty": "Barrel is empty",
+  "doomedbgfix.barrel.amount": "%s / %s mB",
+  "doomedbgfix.barrel.purity": "Purity: %s%%"
 }

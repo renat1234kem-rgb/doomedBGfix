@@ -57,4 +57,9 @@ class CutMathTest {
         assertTrue(CutMath.bleedTarget(0.05f, 1f) < CutMath.bleedTarget(0.3f, 1f));
         assertTrue(CutMath.bleedTarget(0.3f, 1f) <= 100f);
     }
+
+    @Test
+    void intactSkinIsNeverSkipped() {
+        assertEquals(0f, CutMath.freeDepth(100f, 50f), 1e-4);
+    }
 }

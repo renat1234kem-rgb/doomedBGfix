@@ -1,5 +1,6 @@
 package ru.renat.doomedbgfix.mixin;
 
+import ru.renat.doomedbgfix.bag.RingerBuff;
 import net.mattlives.doomedmatu.body.BodyPart;
 import net.mattlives.doomedmatu.body.DrugService;
 import net.mattlives.doomedmatu.body.DrugType;
@@ -38,9 +39,13 @@ public abstract class DrugServiceMixin {
         if (drug == DrugType.SEDATIVE && BGConfig.localSedative()) {
             LocalAnesthesia.apply(sp, data, part, ml);
             ci.cancel();
-        } else if (drug == DrugType.RINGERSOLUTION && RedoxMarker.take(sp)) {
-            EthylRedox.apply(sp, data, ml);
-            ci.cancel();
+        } else if (drug == DrugType.RINGERSOLUTION) {
+            if (RedoxMarker.take(sp)) {
+                EthylRedox.apply(sp, data, ml);
+                ci.cancel();
+            } else {
+                RingerBuff.apply(sp, data, ml);
+            }
         }
     }
 }

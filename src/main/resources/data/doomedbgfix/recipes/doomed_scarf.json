@@ -1,14 +1,11 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "AAB"
+    "AAA"
   ],
   "key": {
     "A": {
       "item": "minecraft:white_wool"
-    },
-    "B": {
-      "item": "minecraft:string"
     }
   },
   "result": {

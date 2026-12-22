@@ -12,7 +12,7 @@ import java.util.Optional;
 
 public final class BGNetwork {
 
-    private static final String PROTOCOL = "5";
+    private static final String PROTOCOL = "6";
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(DoomedBGFix.MODID, "cut"))
             .networkProtocolVersion(() -> PROTOCOL)
@@ -44,6 +44,14 @@ public final class BGNetwork {
                 S2CPatientStatePacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(id++, C2STakeFromBagPacket.class, C2STakeFromBagPacket::encode, C2STakeFromBagPacket::decode,
                 C2STakeFromBagPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(id++, S2CStatusPacket.class, S2CStatusPacket::encode, S2CStatusPacket::decode,
+                S2CStatusPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(id++, C2SBarrelQueryPacket.class, C2SBarrelQueryPacket::encode, C2SBarrelQueryPacket::decode,
+                C2SBarrelQueryPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(id++, S2CBarrelInfoPacket.class, S2CBarrelInfoPacket::encode, S2CBarrelInfoPacket::decode,
+                S2CBarrelInfoPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(id++, S2CNapPosePacket.class, S2CNapPosePacket::encode, S2CNapPosePacket::decode,
+                S2CNapPosePacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 
     public static void sendOpen(ServerPlayer player, S2COpenCutPacket packet) {

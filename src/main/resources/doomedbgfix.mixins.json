@@ -18,7 +18,10 @@
     "SyringeCompatMixin",
     "SyringeFillerMixin",
     "MedkitFilterMixin",
-    "ItemStackMixin"
+    "ItemStackMixin",
+    "CardiovascularPumpMixin",
+    "PumpSyncMixin",
+    "MovementPainMixin"
   ],
   "client": [
     "PuppetSpritesMixin",
