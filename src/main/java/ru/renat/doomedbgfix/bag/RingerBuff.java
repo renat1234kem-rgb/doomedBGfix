@@ -39,20 +39,6 @@ public final class RingerBuff {
             String.format(Locale.ROOT, "%.0f", gain * 100.0f), total / 20L), true);
     }
 
-    public static int secondsLeft(ServerPlayer sp) {
-        CompoundTag tag = sp.getPersistentData();
-        if (!tag.contains(KEY)) return 0;
-        return (int) Math.max(0L, (tag.getLong(KEY) - sp.level().getGameTime()) / 20L);
-    }
-
-    public static float bloodBonusPerMinute() {
-        return BASE_BLOOD_PER_TICK * 1200.0f * 0.5f * (float) DoomedConfig.paceFactor();
-    }
-
-    public static float redBonusPerMinute() {
-        return BASE_RBC_PER_TICK * 1200.0f * 3.0f * (float) DoomedConfig.paceFactor();
-    }
-
     public static void tick(ServerPlayer sp, DoomedData data) {
         if (data == null || sp.tickCount % 20 != 0) return;
         CompoundTag tag = sp.getPersistentData();

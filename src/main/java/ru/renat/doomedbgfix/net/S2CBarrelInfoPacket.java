@@ -9,16 +9,17 @@ import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
 
-public record S2CBarrelInfoPacket(BlockPos pos, FluidStack fluid, int purity) {
+public record S2CBarrelInfoPacket(BlockPos pos, FluidStack fluid, int purity, int spread) {
 
     public void encode(FriendlyByteBuf buf) {
         buf.writeBlockPos(pos);
         buf.writeFluidStack(fluid);
         buf.writeVarInt(purity + 1);
+        buf.writeVarInt(spread);
     }
 
     public static S2CBarrelInfoPacket decode(FriendlyByteBuf buf) {
-        return new S2CBarrelInfoPacket(buf.readBlockPos(), buf.readFluidStack(), buf.readVarInt() - 1);
+        return new S2CBarrelInfoPacket(buf.readBlockPos(), buf.readFluidStack(), buf.readVarInt() - 1, buf.readVarInt());
     }
 
     public void handle(Supplier<NetworkEvent.Context> ctx) {

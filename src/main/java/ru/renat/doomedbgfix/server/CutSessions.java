@@ -73,6 +73,7 @@ public final class CutSessions {
 
         CutBone.tick(pd, part, cut);
         cut.closeIfHealed(limb.getSkinHealth(), now);
+        cut.planMuscle(limb.getMuscleHealth());
 
         float free = CutMath.freeDepth(limb.getSkinHealth(), limb.getMuscleHealth());
         if (cut.depth() < free) cut.setDepth(free, now);
@@ -193,7 +194,7 @@ public final class CutSessions {
             cut.decayByRegen(limb.getSkinHealth(), limb.getMuscleHealth(), BGConfig.decayScale());
             cut.closeIfHealed(limb.getSkinHealth(), now);
             CutBone.tick(data, part, cut);
-            if (cut.depth() <= 0.001f && CutWounds.find(data, part, cut) == null) cut.reset();
+            if (cut.depth() <= 0.001f && cut.sawnBone() <= 0f && CutWounds.find(data, part, cut) == null) cut.reset();
             if (session != null && session.part == part && now % 20L == 0L) {
                 BGNetwork.sendState(player, new S2CCutStatePacket(part.ordinal(), session.patientId,
                         session.token, cut.depth(), true, false, LimbView.of(data, part)));

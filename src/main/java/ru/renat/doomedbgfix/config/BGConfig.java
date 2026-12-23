@@ -170,7 +170,7 @@ public final class BGConfig {
         b.push("defibrillator");
         DEFIB_RESTART = b.comment("Chance that a shock restarts a heart in cardiac arrest (manual defibrillator and AED).",
                         "Doomed itself uses 0.2.")
-                .defineInRange("arrestRestartChance", 0.5D, 0.0D, 1.0D);
+                .defineInRange("shockRestartChance", 0.2D, 0.0D, 1.0D);
         DEFIB_PITY = b.comment("Added to the restart chance for every failed shock on the same patient in a row.",
                         "Resets when the heart restarts. 0 disables it.")
                 .defineInRange("arrestPityStep", 0.15D, 0.0D, 1.0D);

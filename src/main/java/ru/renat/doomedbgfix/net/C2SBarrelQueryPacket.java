@@ -1,8 +1,7 @@
 package ru.renat.doomedbgfix.net;
 
 import net.mattlives.doomedmatu.block.entity.FluidBarrelBlockEntity;
-import net.mattlives.doomedmatu.fluid.Purity;
-import net.mattlives.doomedmatu.registry.DoomedFluids;
+import net.mattlives.doomedmatu.crafting.AssayData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,10 +23,11 @@ public record C2SBarrelQueryPacket(BlockPos pos) {
             if (sp == null || sp.distanceToSqr(pos.getCenter()) > 64.0 || !sp.level().isLoaded(pos)) return;
             if (!(sp.level().getBlockEntity(pos) instanceof FluidBarrelBlockEntity barrel)) return;
             FluidStack fluid = barrel.tank().getFluid().copy();
-            boolean graded = !fluid.isEmpty()
-                    && (Purity.hasValue(fluid) || DoomedFluids.drugFor(fluid.getFluid()) != null);
-            int purity = graded ? Purity.inspectionValue(fluid) : -1;
-            BGNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp), new S2CBarrelInfoPacket(pos, fluid, purity));
+            boolean assayed = !fluid.isEmpty() && AssayData.has(fluid);
+            int purity = assayed ? AssayData.value(fluid) : -1;
+            int spread = assayed ? Math.max(0, AssayData.uncertainty(fluid)) : 0;
+            BGNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp),
+                    new S2CBarrelInfoPacket(pos, fluid, purity, spread));
         });
         ctx.get().setPacketHandled(true);
     }

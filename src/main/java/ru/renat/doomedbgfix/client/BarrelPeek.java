@@ -69,7 +69,7 @@ public final class BarrelPeek {
         gg.drawString(mc.font, Component.translatable("doomedbgfix.barrel.amount", info.fluid().getAmount(), 16000),
                 x, y + 10, 0xC0C0C0);
         if (info.purity() >= 0) {
-            gg.drawString(mc.font, Component.translatable("doomedbgfix.barrel.purity", info.purity()), x, y + 20, 0xC0C0C0);
+            gg.drawString(mc.font, Component.translatable("doomedbgfix.barrel.purity", info.purity(), info.spread()), x, y + 20, 0xC0C0C0);
         }
     }
 }

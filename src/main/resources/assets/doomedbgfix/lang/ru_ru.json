@@ -137,11 +137,11 @@
   "doomedbgfix.jei.saline": "Пустой пакет наполняется ПКМ по бочке с физраствором. Нужна бочка с жидкостью: пакет забирает столько, сколько в него входит, а частично использованный пакет можно долить так же.",
   "doomedbgfix.jei.ringer": "Наполните пустой пакет из бочки с раствором Рингера (ПКМ пакетом по бочке). Даёт +1% эритроцитов за 100 мл и ускоренное восстановление крови на 1 минуту за 100 мл (не больше 5 минут).",
   "doomedbgfix.jei.inhaler": "Заполняется в наполнителе шприцов. 15 мл, 5 мл за использование.",
-  "doomedbgfix.status.ringer": "Рингер %s · кровь +%s л/мин · эритроциты +%s%%/мин",
-  "doomedbgfix.status.blood": "Сейчас: кровь %s л · эритроциты %s%%",
-  "doomedbgfix.status.pump": "Сердце стоит — помпа качает %s",
   "doomedbgfix.nap.wake": "Shift — проснуться",
   "doomedbgfix.barrel.empty": "Бочка пуста",
   "doomedbgfix.barrel.amount": "%s / %s мБ",
-  "doomedbgfix.barrel.purity": "Чистота: %s%%"
+  "doomedbgfix.barrel.purity": "Чистота: %s%% ±%s",
+  "doomedbgfix.nap.rested": "Спать не хочется: энергия %s%%",
+  "doomedbgfix.nap.pain": "Боль не даёт уснуть (%s%%)",
+  "doomedbgfix.nap.disturbed": "Что-то мешает спать"
 }

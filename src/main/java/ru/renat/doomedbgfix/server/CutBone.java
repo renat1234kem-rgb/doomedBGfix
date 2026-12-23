@@ -20,7 +20,7 @@ public final class CutBone {
             limb.setBoneHealTicks(0);
         }
         int required = CutBridge.requiredBoneTicks(data, limb);
-        int credit = cut.boneThrough() ? 0 : CutMath.boneCredit(cut.boneProgress(), required);
+        int credit = CutMath.boneCredit(cut.sawnBone(), required);
         if (limb.getBoneHealTicks() > credit) limb.setBoneHealTicks(credit);
     }
 

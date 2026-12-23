@@ -20,8 +20,8 @@
     "MedkitFilterMixin",
     "ItemStackMixin",
     "CardiovascularPumpMixin",
-    "PumpSyncMixin",
-    "MovementPainMixin"
+    "MovementPainMixin",
+    "NapWakeMixin"
   ],
   "client": [
     "PuppetSpritesMixin",

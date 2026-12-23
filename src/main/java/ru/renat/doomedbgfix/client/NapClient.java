@@ -52,7 +52,8 @@ public final class NapClient {
         }
 
         boolean sneak = mc.options.keyShift.isDown();
-        if (sneak && !sneakHeld && mc.screen == null && ClientDoomedData.isNapping() && !mc.player.isSleeping()) {
+        if (sneak && !sneakHeld && mc.screen == null && ClientDoomedData.isNapping() && !mc.player.isSleeping()
+                && ClientDoomedData.getConsciousness() < 20.0f) {
             DoomedNetwork.sendToggleNap();
         }
         sneakHeld = sneak;

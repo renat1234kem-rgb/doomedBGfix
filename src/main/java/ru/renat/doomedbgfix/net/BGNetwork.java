@@ -12,7 +12,7 @@ import java.util.Optional;
 
 public final class BGNetwork {
 
-    private static final String PROTOCOL = "6";
+    private static final String PROTOCOL = "7";
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(DoomedBGFix.MODID, "cut"))
             .networkProtocolVersion(() -> PROTOCOL)
@@ -44,8 +44,6 @@ public final class BGNetwork {
                 S2CPatientStatePacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(id++, C2STakeFromBagPacket.class, C2STakeFromBagPacket::encode, C2STakeFromBagPacket::decode,
                 C2STakeFromBagPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
-        CHANNEL.registerMessage(id++, S2CStatusPacket.class, S2CStatusPacket::encode, S2CStatusPacket::decode,
-                S2CStatusPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(id++, C2SBarrelQueryPacket.class, C2SBarrelQueryPacket::encode, C2SBarrelQueryPacket::decode,
                 C2SBarrelQueryPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(id++, S2CBarrelInfoPacket.class, S2CBarrelInfoPacket::encode, S2CBarrelInfoPacket::decode,
