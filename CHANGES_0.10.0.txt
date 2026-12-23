@@ -1,0 +1,4 @@
+0.10.0
+- Amputation rewritten: every layer keeps its own progress, shown on the saw screen.
+- Healing reopens only what actually healed; bone progress follows bone mending.
+- Fixed: no bleeding when sawing again after the limb was treated.

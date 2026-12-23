@@ -13,6 +13,7 @@ import net.minecraft.util.Mth;
 import ru.renat.doomedbgfix.config.BGConfig;
 import ru.renat.doomedbgfix.cut.CutLayer;
 import ru.renat.doomedbgfix.cut.CutMath;
+import ru.renat.doomedbgfix.cut.LimbCut;
 import ru.renat.doomedbgfix.net.BGNetwork;
 import ru.renat.doomedbgfix.net.C2SCutStopPacket;
 import ru.renat.doomedbgfix.net.C2SCutWorkPacket;
@@ -39,7 +40,8 @@ public final class CutScreen extends DoomedScreen {
     private long snapshotAtMs;
     private LimbView view;
 
-    private float depth;
+    private final LimbCut server = new LimbCut();
+    private final LimbCut predicted = new LimbCut();
     private float shown;
     private boolean holding;
     private boolean stopped;
@@ -61,8 +63,9 @@ public final class CutScreen extends DoomedScreen {
         this.view = packet.view();
         this.snapshot = packet.snapshot();
         this.snapshotAtMs = System.currentTimeMillis();
-        this.depth = packet.depth();
-        this.shown = packet.depth();
+        this.server.setLayers(packet.layers());
+        this.predicted.setLayers(packet.layers());
+        this.shown = this.server.position();
     }
 
     @Override protected int virtualW() { return 1280; }
@@ -117,7 +120,7 @@ public final class CutScreen extends DoomedScreen {
         float work = distance / STROKE_SPAN * CutMath.WORK_PER_STROKE;
         accum += work;
         CutMath.Tissue tissue = new CutMath.Tissue(view.skin(), view.muscle(), view.bone() == 1, saw, 1f);
-        shown = CutMath.advance(shown, work * 0.85f, tissue);
+        predicted.saw(work * 0.85f, tissue);
         if (System.currentTimeMillis() - lastSendMs >= SEND_INTERVAL_MS) flush();
     }
 
@@ -139,7 +142,6 @@ public final class CutScreen extends DoomedScreen {
         if (state.severed()) {
             severed = true;
             holding = false;
-            depth = 1f;
             shown = 1f;
             if (state.view() != null) view = state.view();
             flashSuccess();
@@ -148,8 +150,7 @@ public final class CutScreen extends DoomedScreen {
             return;
         }
 
-        float before = depth;
-        depth = Mth.clamp(state.depth(), 0f, 1f);
+        float before = server.total();
         if (state.view() != null) view = state.view();
 
         if (!state.valid()) {
@@ -158,7 +159,10 @@ public final class CutScreen extends DoomedScreen {
             return;
         }
 
-        boolean progressed = depth > before + 1.0E-4f;
+        server.setLayers(state.layers());
+        predicted.setLayers(state.layers());
+        float depth = server.position();
+        boolean progressed = server.total() > before + 1.0E-4f;
         long now = System.currentTimeMillis();
         int cooldown = BGConfig.sawSoundCooldownMs();
         if (progressed && now - lastSoundMs >= cooldown) {
@@ -187,8 +191,9 @@ public final class CutScreen extends DoomedScreen {
     @Override
     protected void renderDoomed(GuiGraphics gg, float hx, float hy, float partialTick) {
         if (holding) sample(hx, hy);
-        shown += (depth - shown) * 0.30f;
-        if (Math.abs(depth - shown) < 0.002f) shown = depth;
+        float target = predicted.position();
+        shown += (target - shown) * 0.30f;
+        if (Math.abs(target - shown) < 0.002f) shown = target;
 
         if (patientId == -1 || snapshot == null) {
             HealthPanelBackdrop.render(gg, this.font);
@@ -207,7 +212,9 @@ public final class CutScreen extends DoomedScreen {
             if (half <= 0) continue;
             gg.fill((int) CX - half - 2, y, (int) CX + half + 2, y + 1, 0xFF4A3A36);
             float f = (y - top) / (2f * R);
-            gg.fill((int) CX - half, y, (int) CX + half, y + 1, y < cut ? woundColor(f) : bandColor(f));
+            CutLayer band = CutLayer.at(f);
+            boolean open = predicted.done(band) > 0f && band.frac(f) <= predicted.done(band);
+            gg.fill((int) CX - half, y, (int) CX + half, y + 1, open ? woundColor(f) : bandColor(f));
         }
 
         int sawY = Math.round(cut);
@@ -255,7 +262,7 @@ public final class CutScreen extends DoomedScreen {
             }
             gg.drawCenteredString(this.font, tq, (int) CX, (int) (CY + R + 58), tqColor);
             if (view.bone() == 1) {
-                float bp = CutMath.boneProgress(shown);
+                float bp = predicted.done(CutLayer.BONE);
                 gg.fill((int) CX - 100, (int) (CY + R + 72), (int) CX + 100, (int) (CY + R + 78), 0xFF3A2A2A);
                 gg.fill((int) CX - 100, (int) (CY + R + 72), (int) (CX - 100 + 200 * bp), (int) (CY + R + 78), 0xFFD0C0A0);
                 gg.drawCenteredString(this.font, Component.translatable("doomedbgfix.cut.fracture").getString(),

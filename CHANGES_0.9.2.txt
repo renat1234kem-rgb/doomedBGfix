@@ -1,7 +1,0 @@
-0.9.2
-- Amputation: a partly sawed bone stays sawed until it heals; damaged muscle is partly skipped.
-- Auto-pump keeps pressure, oxygen, consciousness and brain during arrest; the arrest itself is shown as it is. No on-screen timer.
-- Ringer: on-screen readout removed.
-- Defibrillator and AED restart chance 20% (new config key shockRestartChance).
-- Barrel: purity only after Assay, with the same margin.
-- Sleeping pills: -50 energy and 2 minutes of sleeping through pain. A message says why a floor nap ended.

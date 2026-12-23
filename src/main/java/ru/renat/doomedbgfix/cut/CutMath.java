@@ -21,18 +21,6 @@ public final class CutMath {
         return new Tissue(skin, muscle, fractured, saw, 1f);
     }
 
-    public static final float SKIN_CLOSED = 90f;
-
-    public static float freeDepth(float skin, float muscle) {
-        if (skin >= SKIN_CLOSED) return 0f;
-        float s = clamp01(1f - skin / 100f);
-        float m = clamp01(1f - muscle / 100f);
-        float d = CutLayer.SKIN.span() * s
-                + CutLayer.FAT.span() * Math.max(s, m * 0.8f)
-                + CutLayer.MUSCLE.span() * m;
-        return Math.min(d, CutLayer.BONE.start);
-    }
-
     public static float resistance(float depth, Tissue t) {
         CutLayer l = CutLayer.at(depth);
         float k = switch (l) {
@@ -43,21 +31,6 @@ public final class CutMath {
             case BONE   -> (t.fractured() ? 0.45f : 1.0f) * (t.saw() ? 1.0f : 2.2f) * Math.max(0.2f, t.boneScale());
         };
         return Math.max(0.05f, l.resistance * k);
-    }
-
-    public static float advance(float depth, float work, Tissue t) {
-        float d = clamp01(depth);
-        if (!Float.isFinite(work) || work <= 0f) return d;
-        int guard = 0;
-        while (work > 1e-6f && d < 1f && guard++ < 32) {
-            CutLayer l = CutLayer.at(d);
-            float r = resistance(d, t);
-            float need = (l.end - d) * r;
-            float used = Math.min(work, need);
-            d = (used >= need) ? l.end : d + used / r;
-            work -= used;
-        }
-        return clamp01(d);
     }
 
     public static float remainingWork(float depth, Tissue t) {
@@ -80,17 +53,6 @@ public final class CutMath {
         else if (depth < CutLayer.BONE.end)   b = lerp(BLEED_MUSCLE_END, BLEED_BONE_END,   CutLayer.BONE.frac(depth));
         else                                  b = lerp(BLEED_BONE_END,   BLEED_EXIT_END,   CutLayer.EXIT.frac(depth));
         return b * toolMult;
-    }
-
-    public static float skinLoss(float depth) { return clamp01(depth / CutLayer.EXIT.start) * 95f; }
-
-    public static float muscleLoss(float depth) {
-        float t = clamp01((depth - CutLayer.FAT.end) / (1f - CutLayer.FAT.end));
-        return t * 85f;
-    }
-
-    public static float boneProgress(float depth) {
-        return clamp01((depth - CutLayer.BONE.start) / CutLayer.BONE.span());
     }
 
     public static int boneCredit(float boneProgress, int requiredTicks) {

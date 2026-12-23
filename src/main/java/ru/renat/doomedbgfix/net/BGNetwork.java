@@ -12,7 +12,7 @@ import java.util.Optional;
 
 public final class BGNetwork {
 
-    private static final String PROTOCOL = "7";
+    private static final String PROTOCOL = "8";
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(DoomedBGFix.MODID, "cut"))
             .networkProtocolVersion(() -> PROTOCOL)

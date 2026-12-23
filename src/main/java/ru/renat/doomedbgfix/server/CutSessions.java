@@ -71,14 +71,10 @@ public final class CutSessions {
         LimbCut cut = CutCapability.cut(patient, part);
         LimbData limb = pd.getLimb(part);
 
+        cut.heal(limb.getSkinHealth(), limb.getMuscleHealth(), BGConfig.decayScale());
         CutBone.tick(pd, part, cut);
-        cut.closeIfHealed(limb.getSkinHealth(), now);
-        cut.planMuscle(limb.getMuscleHealth());
 
-        float free = CutMath.freeDepth(limb.getSkinHealth(), limb.getMuscleHealth());
-        if (cut.depth() < free) cut.setDepth(free, now);
-
-        BGNetwork.sendOpen(operator, new S2COpenCutPacket(part.ordinal(), patientId, token, cut.depth(),
+        BGNetwork.sendOpen(operator, new S2COpenCutPacket(part.ordinal(), patientId, token, cut.layers(),
                 tool.ordinal(), LimbView.of(pd, part), PatientSnapshot.of(pd), forceInteractive));
     }
 
@@ -91,7 +87,7 @@ public final class CutSessions {
         ServerPlayer patient = session.self ? operator : CoopMedical.resolvePatient(operator, session.patientId);
         if (!valid(operator, patient, session)) {
             BY_OPERATOR.remove(operator.getUUID());
-            BGNetwork.sendState(operator, new S2CCutStatePacket(partOrdinal, session.patientId, token, 0f, false, false, null));
+            BGNetwork.sendState(operator, new S2CCutStatePacket(partOrdinal, session.patientId, token, new float[LimbCut.LAYERS], false, false, null));
             return;
         }
         long now = operator.serverLevel().getGameTime();
@@ -109,19 +105,20 @@ public final class CutSessions {
         float speed = BGConfig.workPerSecond() / CutMath.WORK_PER_SECOND;
         float applied = clamped * effort * CutMath.technique(reversals, contact) * speed;
 
+        cut.heal(limb.getSkinHealth(), limb.getMuscleHealth(), BGConfig.decayScale());
+        CutBone.tick(pd, part, cut);
+
         CutMath.Tissue tissue = new CutMath.Tissue(limb.getSkinHealth(), limb.getMuscleHealth(),
                 limb.getBone() == BoneState.FRACTURED, CutBridge.saw(session.tool), BGConfig.boneResistanceScale());
 
-        float before = cut.depth();
-        float after = CutMath.advance(before, applied, tissue);
-        cut.setDepth(after, now);
-
-        if (after > before) {
+        if (cut.saw(applied, tissue)) {
+            float after = cut.position();
             CutWounds.apply(pd, part, cut, CutBridge.toolBleed(session.tool), CutBridge.toolContamination(session.tool));
             float pain = CutMath.pain(after, applied, CutBridge.toolPain(session.tool), BGConfig.softTissuePainScale()) * BGConfig.painScale();
             pain *= 1.0f - CutBridge.analgesia(pd);
             limb.setPain(limb.getPain() + pain);
             CutBone.onCut(pd, part, cut);
+            cut.baseline(limb.getSkinHealth(), limb.getMuscleHealth());
             pd.setAdrenaline(Math.max(pd.getAdrenaline(), 25.0f));
         }
 
@@ -133,7 +130,7 @@ public final class CutSessions {
         }
 
         BGNetwork.sendState(operator, new S2CCutStatePacket(partOrdinal, session.patientId, token,
-                cut.depth(), !severed, severed, LimbView.of(pd, part)));
+                cut.layers(), !severed, severed, LimbView.of(pd, part)));
     }
 
     private static boolean finish(ServerPlayer operator, ServerPlayer patient, DoomedData pd, CutSession session) {
@@ -191,13 +188,12 @@ public final class CutSessions {
                 cut.reset();
                 continue;
             }
-            cut.decayByRegen(limb.getSkinHealth(), limb.getMuscleHealth(), BGConfig.decayScale());
-            cut.closeIfHealed(limb.getSkinHealth(), now);
+            cut.heal(limb.getSkinHealth(), limb.getMuscleHealth(), BGConfig.decayScale());
             CutBone.tick(data, part, cut);
-            if (cut.depth() <= 0.001f && cut.sawnBone() <= 0f && CutWounds.find(data, part, cut) == null) cut.reset();
+            if (!cut.touched() && CutWounds.find(data, part, cut) == null) cut.reset();
             if (session != null && session.part == part && now % 20L == 0L) {
                 BGNetwork.sendState(player, new S2CCutStatePacket(part.ordinal(), session.patientId,
-                        session.token, cut.depth(), true, false, LimbView.of(data, part)));
+                        session.token, cut.layers(), true, false, LimbView.of(data, part)));
             }
         }
     }

@@ -4,95 +4,134 @@ import net.minecraft.nbt.CompoundTag;
 
 public final class LimbCut {
 
+    public static final int LAYERS = CutLayer.values().length;
     public static final float BONE_KNIT = 0.02f;
 
-    private float depth;
-    private float sawn;
-    private float muscleSkip;
-    private long lastTouchTick;
+    private static final float SKIN_PER_LAYER = 55f;
+    private static final float MUSCLE_PER_LAYER = 55f;
+
+    private final float[] done = new float[LAYERS];
     private long woundId;
     private float lastSkin = -1f;
     private float lastMuscle = -1f;
 
-    public float depth()        { return depth; }
-    public long lastTouchTick() { return lastTouchTick; }
-    public long woundId()       { return woundId; }
-    public boolean touched()    { return depth > 0f || sawn > 0f; }
-    public boolean severed()    { return depth >= 1f; }
-    public boolean inBone()     { return depth >= CutLayer.BONE.start; }
-    public float boneProgress() { return CutMath.boneProgress(depth); }
-    public float sawnBone()     { return sawn; }
+    public float done(CutLayer layer) { return done[layer.ordinal()]; }
+    public float[] layers()           { return done.clone(); }
+    public long woundId()             { return woundId; }
+    public void setWoundId(long id)   { this.woundId = Math.max(0L, id); }
 
-    public void planMuscle(float muscleHealth) {
-        if (depth <= CutLayer.MUSCLE.start) muscleSkip = CutLayer.clamp01(1f - muscleHealth / 100f);
+    public void setLayers(float[] values) {
+        for (int i = 0; i < LAYERS; i++) done[i] = i < values.length ? CutLayer.clamp01(values[i]) : 0f;
     }
 
-    private static float skipDone(float v, CutLayer layer, float done) {
-        float to = layer.start + done * layer.span();
-        return v > layer.start && v < to ? to : v;
-    }
-
-    public void setDepth(float d, long tick) {
-        float v = CutLayer.clamp01(d);
-        v = skipDone(v, CutLayer.MUSCLE, muscleSkip);
-        v = skipDone(v, CutLayer.BONE, sawn);
-        if (v >= CutLayer.BONE.end) sawn = 1f;
-        else if (v > CutLayer.BONE.start) sawn = Math.max(sawn, CutMath.boneProgress(v));
-        this.depth = v;
-        if (this.depth > 0f) this.lastTouchTick = tick;
-    }
-
-    public void setWoundId(long id) { this.woundId = Math.max(0L, id); }
-
-    public void decayByRegen(float skinNow, float muscleNow, float scale) {
-        if (lastSkin >= 0f) {
-            float regen = Math.max(0f, skinNow - lastSkin) + Math.max(0f, muscleNow - lastMuscle);
-            if (regen > 0f) depth = Math.max(0f, depth - regen / 200f * scale);
+    private CutLayer front() {
+        for (CutLayer layer : CutLayer.values()) {
+            if (done[layer.ordinal()] < 1f) return layer;
         }
+        return null;
+    }
+
+    public float position() {
+        CutLayer layer = front();
+        return layer == null ? 1f : layer.start + done[layer.ordinal()] * layer.span();
+    }
+
+    public boolean severed() { return front() == null; }
+
+    public boolean touched() { return total() > 0f; }
+
+    public float total() {
+        float sum = 0f;
+        for (float v : done) sum += v;
+        return sum;
+    }
+
+    public boolean saw(float work, CutMath.Tissue tissue) {
+        if (!Float.isFinite(work) || work <= 0f) return false;
+        boolean progressed = false;
+        CutLayer layer = front();
+        while (work > 1e-6f && layer != null) {
+            int i = layer.ordinal();
+            float resistance = CutMath.resistance(position(), tissue);
+            float need = (1f - done[i]) * layer.span() * resistance;
+            if (work >= need) {
+                done[i] = 1f;
+                work -= need;
+            } else {
+                done[i] += work / resistance / layer.span();
+                if (done[i] > 0.999f) done[i] = 1f;
+                work = 0f;
+            }
+            progressed = true;
+            layer = front();
+        }
+        return progressed;
+    }
+
+    private void close(CutLayer layer, float amount) {
+        int i = layer.ordinal();
+        done[i] = CutLayer.clamp01(done[i] - amount);
+    }
+
+    public void heal(float skinNow, float muscleNow, float scale) {
+        if (lastSkin >= 0f) {
+            float skin = Math.max(0f, skinNow - lastSkin) * scale;
+            float muscle = Math.max(0f, muscleNow - lastMuscle) * scale;
+            close(CutLayer.SKIN, skin / SKIN_PER_LAYER);
+            close(CutLayer.FAT, skin / SKIN_PER_LAYER);
+            close(CutLayer.MUSCLE, muscle / MUSCLE_PER_LAYER);
+            close(CutLayer.EXIT, (skin + muscle) / (SKIN_PER_LAYER + MUSCLE_PER_LAYER));
+        }
+        baseline(skinNow, muscleNow);
+    }
+
+    public void baseline(float skinNow, float muscleNow) {
         lastSkin = skinNow;
         lastMuscle = muscleNow;
     }
 
-    public void closeIfHealed(float skinNow, long now) {
-        if (skinNow >= CutMath.SKIN_CLOSED && depth >= CutLayer.FAT.end && now - lastTouchTick > 100L) depth = 0f;
-    }
-
-    public void boneRestored() {
-        sawn = 0f;
-        if (depth > CutLayer.BONE.start) depth = CutLayer.BONE.start;
-    }
+    public void boneRestored() { done[CutLayer.BONE.ordinal()] = 0f; }
 
     public void boneHealed(float healed) {
         float left = 1f - CutLayer.clamp01(healed);
-        if (left > sawn - BONE_KNIT) return;
-        sawn = left;
-        float limit = CutLayer.BONE.start + sawn * CutLayer.BONE.span();
-        if (depth > limit) depth = limit;
+        if (left > done(CutLayer.BONE) - BONE_KNIT) return;
+        done[CutLayer.BONE.ordinal()] = left;
+    }
+
+    public float skinLoss() {
+        return 40f * done(CutLayer.SKIN) + 15f * done(CutLayer.FAT) + 40f * done(CutLayer.EXIT);
+    }
+
+    public float muscleLoss() {
+        return 55f * done(CutLayer.MUSCLE) + 30f * done(CutLayer.EXIT);
     }
 
     public void reset() {
-        depth = 0f; sawn = 0f; muscleSkip = 0f; woundId = 0L;
-        lastSkin = -1f; lastMuscle = -1f; lastTouchTick = 0L;
+        for (int i = 0; i < LAYERS; i++) done[i] = 0f;
+        woundId = 0L;
+        lastSkin = -1f;
+        lastMuscle = -1f;
     }
 
     public CompoundTag save() {
         CompoundTag t = new CompoundTag();
-        t.putFloat("depth", depth);
-        t.putFloat("sawn", sawn);
-        t.putFloat("muscleSkip", muscleSkip);
-        t.putLong("touch", lastTouchTick);
+        for (int i = 0; i < LAYERS; i++) t.putFloat("layer" + i, done[i]);
         t.putLong("wound", woundId);
+        t.putFloat("lastSkin", lastSkin + 1f);
+        t.putFloat("lastMuscle", lastMuscle + 1f);
         return t;
     }
 
     public void load(CompoundTag t) {
-        depth = CutLayer.clamp01(t.getFloat("depth"));
-        sawn = CutLayer.clamp01(Math.max(t.getFloat("sawn"),
-                t.getBoolean("boneThrough") || depth >= CutLayer.BONE.end ? 1f : CutMath.boneProgress(depth)));
-        muscleSkip = CutLayer.clamp01(t.getFloat("muscleSkip"));
-        lastTouchTick = t.getLong("touch");
+        float old = CutLayer.clamp01(t.getFloat("depth"));
+        for (CutLayer layer : CutLayer.values()) {
+            int i = layer.ordinal();
+            done[i] = CutLayer.clamp01(Math.max(t.getFloat("layer" + i), layer.frac(old)));
+        }
+        int bone = CutLayer.BONE.ordinal();
+        done[bone] = CutLayer.clamp01(Math.max(done[bone], t.getFloat("sawn")));
         woundId = Math.max(0L, t.getLong("wound"));
-        lastSkin = -1f;
-        lastMuscle = -1f;
+        lastSkin = t.getFloat("lastSkin") - 1f;
+        lastMuscle = t.getFloat("lastMuscle") - 1f;
     }
 }

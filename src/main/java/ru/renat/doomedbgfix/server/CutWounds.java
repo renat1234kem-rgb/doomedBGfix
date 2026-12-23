@@ -27,10 +27,10 @@ public final class CutWounds {
     public static WoundRecord ensure(DoomedData data, BodyPart part, LimbCut cut, boolean saw, long seed) {
         WoundRecord existing = find(data, part, cut);
         if (existing != null && existing.type() == WoundType.SURGICAL_INCISION) return existing;
-        float depth = Math.max(cut.depth(), 0.02f);
+        float depth = Math.max(cut.position(), 0.02f);
         WoundRecord created = WoundLedgerService.create(
                 data, part, WoundType.SURGICAL_INCISION, seed,
-                CutMath.skinLoss(depth), CutMath.muscleLoss(depth), depth,
+                cut.skinLoss(), cut.muscleLoss(), depth,
                 CutMath.bleedTarget(depth, saw ? 1.0f : 1.35f) * BGConfig.bleedScale(),
                 0.0f, saw ? 4.0f : 32.0f, ForeignBodyKind.NONE, 0,
                 depth >= CutLayer.MUSCLE.start ? VesselInvolvement.MAJOR : VesselInvolvement.MINOR);
@@ -47,31 +47,27 @@ public final class CutWounds {
     public static void apply(DoomedData data, BodyPart part, LimbCut cut, float toolBleed, float contaminationAdd) {
         LimbData limb = data.getLimb(part);
         if (limb.isDismembered()) return;
-        float depth = cut.depth();
+        float depth = cut.position();
         WoundRecord wound = ensure(data, part, cut, contaminationAdd <= 0.0f, part.ordinal() * 31L + 0x5C07L);
         float target = CutMath.bleedTarget(depth, toolBleed) * BGConfig.bleedScale();
-        float skin = CutMath.skinLoss(depth);
-        float muscle = CutMath.muscleLoss(depth);
         float tissueDepth = BGConfig.forceDeepWound() ? Math.max(0.75f, depth) : depth;
 
         if (wound != null) {
-            wound.setSkinLoss(Math.max(wound.skinLoss(), skin));
-            wound.setMuscleLoss(Math.max(wound.muscleLoss(), muscle));
+            wound.setClosure(WoundClosure.OPEN);
+            wound.setSkinLoss(cut.skinLoss());
+            wound.setMuscleLoss(cut.muscleLoss());
             wound.setTissueLoss(Math.max(wound.skinLoss(), wound.muscleLoss()));
             wound.setTissueDepth(Math.max(wound.tissueDepth(), tissueDepth));
-            if (!wound.closure().definitivelyClosed()) {
-                wound.setBleeding(Math.max(wound.bleeding(), Math.min(target, limb.maxBleedForSkin())));
-                wound.setClosure(WoundClosure.OPEN);
-            }
+            wound.setBleeding(Math.max(wound.bleeding(), target));
             if (contaminationAdd > 0.0f) {
                 wound.setContamination(Mth.clamp(wound.contamination() + contaminationAdd * 0.02f, 0.0f, 100.0f));
             }
             if (depth >= CutLayer.MUSCLE.start) wound.setVessel(VesselInvolvement.MAJOR);
             WoundLedgerService.applyProjection(limb);
         } else {
-            limb.setSkinHealth(Math.min(limb.getSkinHealth(), 100.0f - skin));
-            limb.setMuscleHealth(Math.min(limb.getMuscleHealth(), 100.0f - muscle));
-            limb.setBleed(Math.max(limb.getBleed(), Math.min(target, limb.maxBleedForSkin())));
+            limb.setSkinHealth(Math.min(limb.getSkinHealth(), 100.0f - cut.skinLoss()));
+            limb.setMuscleHealth(Math.min(limb.getMuscleHealth(), 100.0f - cut.muscleLoss()));
+            limb.setBleed(Math.max(limb.getBleed(), target));
             limb.setDeepWound(true);
             limb.setStitched(false);
         }

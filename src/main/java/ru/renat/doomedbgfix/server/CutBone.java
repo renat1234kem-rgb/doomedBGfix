@@ -14,13 +14,13 @@ public final class CutBone {
 
     public static void onCut(DoomedData data, BodyPart part, LimbCut cut) {
         LimbData limb = data.getLimb(part);
-        if (limb.isDismembered() || cut.depth() < CutLayer.BONE.start) return;
+        if (limb.isDismembered() || cut.done(CutLayer.BONE) <= 0f) return;
         if (limb.getBone() != BoneState.FRACTURED) {
             limb.setBone(BoneState.FRACTURED);
             limb.setBoneHealTicks(0);
         }
         int required = CutBridge.requiredBoneTicks(data, limb);
-        int credit = CutMath.boneCredit(cut.sawnBone(), required);
+        int credit = CutMath.boneCredit(cut.done(CutLayer.BONE), required);
         if (limb.getBoneHealTicks() > credit) limb.setBoneHealTicks(credit);
     }
 
