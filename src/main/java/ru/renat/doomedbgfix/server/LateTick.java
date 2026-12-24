@@ -22,6 +22,7 @@ public final class LateTick {
         if (data == null) return;
         AutoPump.sustain(sp, data);
         NapPose.tick(sp, data);
+        Apnea.tick(sp, data);
     }
 
     @SubscribeEvent

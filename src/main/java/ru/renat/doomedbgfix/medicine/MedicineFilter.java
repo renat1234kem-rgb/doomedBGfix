@@ -22,7 +22,7 @@ public final class MedicineFilter {
     public static boolean isMedical(ItemStack stack) {
         if (stack.isEmpty()) return false;
         Item item = stack.getItem();
-        return item instanceof LimbMedItem || item instanceof DressingItem || item instanceof SyringeItem
+        return item instanceof LimbMedItem || item instanceof ru.renat.doomedbgfix.registry.SprayerItem || item instanceof DressingItem || item instanceof SyringeItem
                 || item instanceof FluidSyringeItem || item instanceof BloodBagItem || item instanceof SalineItem
                 || ItemInfo.hasTag(stack, "medical") || stack.is(EXTRA);
     }

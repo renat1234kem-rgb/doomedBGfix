@@ -21,7 +21,17 @@
     "ItemStackMixin",
     "CardiovascularPumpMixin",
     "MovementPainMixin",
-    "NapWakeMixin"
+    "NapWakeMixin",
+    "SolutionMixin",
+    "SterileAntisepticMixin",
+    "CoopMedicalSprayMixin",
+    "BleachCapacityMixin",
+    "BleachFillMixin",
+    "BleachDrinkMixin",
+    "BleachPourMixin",
+    "BleachCraftMixin",
+    "BleachSterilizeMixin",
+    "WaterBucketMixin"
   ],
   "client": [
     "PuppetSpritesMixin",

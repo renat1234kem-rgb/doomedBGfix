@@ -12,6 +12,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fluids.FluidStack;
 import ru.renat.doomedbgfix.config.BGConfig;
 import ru.renat.doomedbgfix.registry.ChemFluids;
+import ru.renat.doomedbgfix.server.Sprayer;
 
 import java.util.List;
 
@@ -22,6 +23,13 @@ public final class BagTooltip {
         ItemStack stack = event.getItemStack();
         List<Component> tip = event.getToolTip();
         if (BagVolume.isRinger(stack) || isRingerSyringe(stack)) addRingerHint(tip);
+        if (Bleach.is(stack)) {
+            tip.add(Component.translatable("doomedbgfix.bag.volume", Math.round(Bleach.ml(stack)), Bleach.CAPACITY)
+                    .withStyle(ChatFormatting.GRAY));
+        }
+        if (Sprayer.isTopicalSyringe(stack)) {
+            tip.add(Component.translatable("tooltip.doomedbgfix.topical").withStyle(ChatFormatting.GOLD));
+        }
         if (!BGConfig.bagPartialUse() || !BagVolume.isBag(stack)) return;
         int cap = BagVolume.capacityMl(stack);
         int ml = BagVolume.mlFor(cap, BagVolume.get(stack));

@@ -39,7 +39,7 @@ public final class Inhalation {
 
     public static boolean accepts(FluidStack fluid) {
         if (fluid == null || fluid.isEmpty()) return false;
-        if (ChemFluids.isNicotine(fluid)) return true;
+        if (ChemFluids.isNicotine(fluid) || ChemFluids.isNicotineSolution(fluid.getFluid())) return true;
         if (ChemFluids.isRedox(fluid)) return false;
         DrugType drug = DoomedFluids.drugFor(fluid.getFluid());
         return drug != null && INHALABLE.contains(drug);
@@ -56,7 +56,8 @@ public final class Inhalation {
         DoomedData data = CutBridge.data(patient);
         if (data == null || !data.isActive()) return false;
 
-        boolean nicotine = ChemFluids.isNicotine(inside);
+        boolean pureNicotine = ChemFluids.isNicotine(inside);
+        boolean nicotine = pureNicotine || ChemFluids.isNicotineSolution(inside.getFluid());
         DrugType drug = nicotine ? null : DoomedFluids.drugFor(inside.getFluid());
         if (!nicotine && (drug == null || !INHALABLE.contains(drug))) {
             say(healer, "message.doomedbgfix.inhaler.refused");
@@ -74,7 +75,8 @@ public final class Inhalation {
         if (drained.isEmpty()) return false;
 
         if (nicotine) {
-            NicotineDose.apply(patient, data, drained.getAmount() * purity);
+            if (pureNicotine) NicotineDose.pure(patient, data, drained.getAmount() * purity);
+            else NicotineDose.solution(patient, data, drained.getAmount() * purity);
         } else {
             float ml = drained.getAmount() * purity * BGConfig.inhalerEfficiency();
             if (!DrugReflect.applyDrugEffect(patient, data, BodyPart.THORAX, drug, ml)) {

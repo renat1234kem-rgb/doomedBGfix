@@ -8,12 +8,15 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import ru.renat.doomedbgfix.registry.ChemFluids;
 
-/** Syringes and the syringe filler tank may hold pure nicotine (it can only be used through an inhaler). */
+/** Syringes may hold the nicotine fluids (for the inhaler filler) and never an external medicine. */
 @Mixin(value = FluidSyringeItem.class, remap = false)
 public abstract class SyringeCompatMixin {
 
     @Inject(method = "canContain(Lnet/minecraftforge/fluids/FluidStack;)Z", at = @At("RETURN"), cancellable = true, remap = false)
-    private static void bg$nicotineFits(FluidStack fluid, CallbackInfoReturnable<Boolean> cir) {
-        if (!cir.getReturnValueZ() && ChemFluids.isNicotine(fluid)) cir.setReturnValue(true);
+    private static void bg$filter(FluidStack fluid, CallbackInfoReturnable<Boolean> cir) {
+        if (ChemFluids.isTopical(fluid)) cir.setReturnValue(false);
+        else if (ChemFluids.isNicotine(fluid) || (fluid != null && !fluid.isEmpty() && ChemFluids.isNicotineSolution(fluid.getFluid()))) {
+            cir.setReturnValue(true);
+        }
     }
 }

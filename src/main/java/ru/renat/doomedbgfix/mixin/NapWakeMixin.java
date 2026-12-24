@@ -20,6 +20,14 @@ public abstract class NapWakeMixin {
         return SleepAid.active(sp) ? 0.0f : data.getPain();
     }
 
+    /** A nap restores energy only once the player has fully passed out. */
+    @Redirect(method = "tick", remap = false,
+            at = @At(value = "INVOKE", target = "Lnet/mattlives/doomedmatu/capability/DoomedData;addEnergy(F)V", remap = false))
+    private static void bg$noRestWhileDozingOff(DoomedData data, float amount, ServerPlayer sp, DoomedData d) {
+        if (amount > 0.0f && data.isNapping() && !sp.isSleeping() && data.getConsciousness() > 10.5f) return;
+        data.addEnergy(amount);
+    }
+
     @Inject(method = "shouldWake", at = @At("RETURN"), remap = false)
     private static void bg$sayWhy(ServerPlayer sp, DoomedData data, boolean comfort, CallbackInfoReturnable<Boolean> cir) {
         if (!cir.getReturnValue()) return;

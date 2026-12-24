@@ -12,7 +12,7 @@ import java.util.Optional;
 
 public final class BGNetwork {
 
-    private static final String PROTOCOL = "8";
+    private static final String PROTOCOL = "9";
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(DoomedBGFix.MODID, "cut"))
             .networkProtocolVersion(() -> PROTOCOL)
@@ -50,6 +50,8 @@ public final class BGNetwork {
                 S2CBarrelInfoPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(id++, S2CNapPosePacket.class, S2CNapPosePacket::encode, S2CNapPosePacket::decode,
                 S2CNapPosePacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(id++, C2SSprayPacket.class, C2SSprayPacket::encode, C2SSprayPacket::decode,
+                C2SSprayPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
     }
 
     public static void sendOpen(ServerPlayer player, S2COpenCutPacket packet) {
@@ -71,6 +73,8 @@ public final class BGNetwork {
     public static void sendPatientState(ServerPlayer player, S2CPatientStatePacket packet) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
     }
+
+    public static void sendSpray(net.mattlives.doomedmatu.body.BodyPart part) { CHANNEL.sendToServer(new C2SSprayPacket(part)); }
 
     public static void sendTakeFromBag(int bagSlot, int nestedSlot) { CHANNEL.sendToServer(new C2STakeFromBagPacket(bagSlot, nestedSlot)); }
 

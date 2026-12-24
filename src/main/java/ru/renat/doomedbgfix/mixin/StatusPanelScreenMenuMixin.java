@@ -10,6 +10,10 @@ import net.mattlives.doomedmatu.network.DoomedNetwork;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import ru.renat.doomedbgfix.net.BGNetwork;
+import ru.renat.doomedbgfix.registry.SprayerItem;
+import ru.renat.doomedbgfix.server.Sprayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -111,6 +115,21 @@ public abstract class StatusPanelScreenMenuMixin {
         }
     }
 
+    @Inject(method = "routeHeldTreatment", at = @At("HEAD"), cancellable = true, remap = false)
+    private void bg$sprayer(BodyPart part, ItemStack held, CallbackInfoReturnable<Boolean> cir) {
+        if (held.getItem() instanceof SprayerItem) {
+            if (SprayerItem.contents(held).isEmpty()) {
+                note(Component.translatable("message.doomedbgfix.sprayer.empty").getString());
+            } else {
+                BGNetwork.sendSpray(part);
+            }
+            cir.setReturnValue(true);
+        } else if (Sprayer.isTopicalSyringe(held)) {
+            note(Component.translatable("message.doomedbgfix.topical_only").getString());
+            cir.setReturnValue(true);
+        }
+    }
+
     @Inject(method = "renderDoomed", at = @At("RETURN"), remap = false)
     private void bg$draw(GuiGraphics gg, float hx, float hy, float partialTick, CallbackInfo ci) {
         if (Minecraft.getInstance().screen != (Object) this) return;
@@ -138,6 +157,8 @@ public abstract class StatusPanelScreenMenuMixin {
             DoomedNetwork.sendBeginTreatment(CoopTreatmentType.REMOVE_SHRAPNEL, part);
         } else if (action == LimbMenu.Action.PRESSURE) {
             openOverlay(new DirectPressureScreen(part));
+        } else if (action == LimbMenu.Action.SPRAY) {
+            BGNetwork.sendSpray(part);
         }
     }
 }

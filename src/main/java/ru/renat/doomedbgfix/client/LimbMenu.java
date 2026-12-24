@@ -8,13 +8,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import ru.renat.doomedbgfix.registry.SprayerItem;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public final class LimbMenu {
 
-    public enum Action { REMOVE_TOURNIQUET, REMOVE_SPLINT, REDUCE, ARROW, SHRAPNEL, PRESSURE }
+    public enum Action { REMOVE_TOURNIQUET, REMOVE_SPLINT, REDUCE, ARROW, SHRAPNEL, PRESSURE, SPRAY }
 
     public record Entry(Action action, String key, boolean enabled) {}
 
@@ -51,6 +52,11 @@ public final class LimbMenu {
         if (ClientDoomedData.getLimbBleed(part) > 0.0f) {
             boolean ok = !DirectPressureScreen.bleedBlocked(part);
             list.add(new Entry(Action.PRESSURE, ok ? "doomedbgfix.menu.pressure" : "doomedbgfix.menu.pressure_blocked", ok));
+        }
+        var player = Minecraft.getInstance().player;
+        if (player != null && player.getMainHandItem().getItem() instanceof SprayerItem
+                && !SprayerItem.contents(player.getMainHandItem()).isEmpty()) {
+            list.add(new Entry(Action.SPRAY, "doomedbgfix.menu.spray", true));
         }
         return list;
     }

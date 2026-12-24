@@ -1692,6 +1692,159 @@
     "fume": 1.5,
     "flammable": true
    }
+  },
+  {
+   "machine": "EVAPORATOR",
+   "input_items": [
+    {
+     "item": "doomedmatu:reagent_base"
+    },
+    {
+     "item": "doomedmatu:refined_salt"
+    }
+   ],
+   "input_fluid": "doomedmatu:distilled_water",
+   "input_mb": 200,
+   "output_fluid": "doomedbgfix:chlorhexidine",
+   "output_mb": 150,
+   "purity": 55,
+   "fe": 1400,
+   "ticks": 220,
+   "hazards": {
+    "fume": 1.5,
+    "corrosive": 1
+   }
+  },
+  {
+   "machine": "EVAPORATOR",
+   "input_items": [
+    {
+     "item": "doomedmatu:reagent_base"
+    },
+    {
+     "item": "doomedmatu:reagent_solvent"
+    }
+   ],
+   "input_fluid": "doomedmatu:distilled_water",
+   "input_mb": 200,
+   "output_fluid": "doomedbgfix:chlorhexidine",
+   "output_mb": 150,
+   "purity": 90,
+   "fe": 2400,
+   "ticks": 320,
+   "hazards": {
+    "fume": 2.0,
+    "flammable": true,
+    "corrosive": 1
+   }
+  },
+  {
+   "machine": "FERMENTER",
+   "input_items": [
+    {
+     "item": "doomedbgfix:serum_concentrate"
+    },
+    {
+     "item": "doomedbgfix:peptide_isolate"
+    }
+   ],
+   "input_fluid": "doomedmatu:distilled_water",
+   "input_mb": 500,
+   "output_items": [
+    {
+     "item": "doomedbgfix:flesh_culture"
+    }
+   ],
+   "fe": 5000,
+   "ticks": 900,
+   "hazards": {
+    "sealed": true,
+    "pressure": 1
+   }
+  },
+  {
+   "machine": "DRYING_OVEN",
+   "input_items": [
+    {
+     "item": "doomedbgfix:flesh_culture"
+    }
+   ],
+   "output_items": [
+    {
+     "item": "doomedbgfix:flesh_matrix"
+    }
+   ],
+   "fe": 2000,
+   "ticks": 600,
+   "hazards": {
+    "fume": 0.5
+   }
+  },
+  {
+   "machine": "EVAPORATOR",
+   "input_items": [
+    {
+     "item": "doomedbgfix:flesh_matrix"
+    },
+    {
+     "item": "doomedmatu:reagent_acid"
+    }
+   ],
+   "input_fluid": "doomedmatu:distilled_water",
+   "input_mb": 200,
+   "output_fluid": "doomedbgfix:synthflesh",
+   "output_mb": 100,
+   "purity": 55,
+   "fe": 6000,
+   "ticks": 600,
+   "hazards": {
+    "fume": 2.0,
+    "corrosive": 2
+   }
+  },
+  {
+   "machine": "EVAPORATOR",
+   "input_items": [
+    {
+     "item": "doomedbgfix:flesh_matrix"
+    },
+    {
+     "item": "doomedmatu:reagent_catalyst"
+    }
+   ],
+   "input_fluid": "doomedmatu:ringersolution",
+   "input_mb": 300,
+   "output_fluid": "doomedbgfix:synthflesh",
+   "output_mb": 150,
+   "purity": 92,
+   "fe": 12000,
+   "ticks": 900,
+   "hazards": {
+    "fume": 1.5,
+    "corrosive": 1
+   }
+  },
+  {
+   "machine": "EVAPORATOR",
+   "input_items": [
+    {
+     "item": "minecraft:water_bucket"
+    },
+    {
+     "item": "doomedmatu:rendered_fat"
+    }
+   ],
+   "input_fluid": "doomedbgfix:nicotine",
+   "input_mb": 15,
+   "output_fluid": "doomedbgfix:nicotine_solution",
+   "output_mb": 150,
+   "purity": 85,
+   "fe": 1200,
+   "ticks": 200,
+   "hazards": {
+    "fume": 1.0,
+    "flammable": true
+   }
   }
  ]
 }

@@ -24,6 +24,11 @@ public abstract class DrugServiceMixin {
             at = @At("HEAD"), cancellable = true, remap = false)
     private static void bg$partialBags(ServerPlayer healer, ServerPlayer patient, BodyPart part,
                                        DrugType drug, float ml, CallbackInfo ci) {
+        if (drug == DrugType.RELIEFCREAM || drug == DrugType.WOUNDGLUE) {
+            healer.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.doomedbgfix.topical_only"), true);
+            ci.cancel();
+            return;
+        }
         RedoxMarker.begin(healer, patient, drug);
         if (!BGConfig.bagPartialUse()) return;
         if (BagInfusion.handles(healer, drug)) {

@@ -6,7 +6,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.client.player.Input;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.MovementInputUpdateEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -32,6 +34,22 @@ public final class NapClient {
         else if (LYING.containsKey(packet.entityId())) LYING.put(packet.entityId(), 0);
     }
 
+    /** Lying down to nap pins the player in place; Shift (read from the key itself) gets up. */
+    @SubscribeEvent
+    public static void onInput(MovementInputUpdateEvent event) {
+        if (!ClientDoomedData.isNapping() || event.getEntity().isSleeping()) return;
+        Input input = event.getInput();
+        input.forwardImpulse = 0.0f;
+        input.leftImpulse = 0.0f;
+        input.up = false;
+        input.down = false;
+        input.left = false;
+        input.right = false;
+        input.jumping = false;
+        input.shiftKeyDown = false;
+        event.getEntity().setSprinting(false);
+    }
+
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
@@ -52,8 +70,7 @@ public final class NapClient {
         }
 
         boolean sneak = mc.options.keyShift.isDown();
-        if (sneak && !sneakHeld && mc.screen == null && ClientDoomedData.isNapping() && !mc.player.isSleeping()
-                && ClientDoomedData.getConsciousness() < 20.0f) {
+        if (sneak && !sneakHeld && mc.screen == null && ClientDoomedData.isNapping() && !mc.player.isSleeping()) {
             DoomedNetwork.sendToggleNap();
         }
         sneakHeld = sneak;
