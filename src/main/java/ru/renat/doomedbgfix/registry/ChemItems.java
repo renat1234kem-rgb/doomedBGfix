@@ -41,6 +41,7 @@ public final class ChemItems {
     public static final RegistryObject<Item> FLESH_CULTURE = item("flesh_culture");
     public static final RegistryObject<Item> FLESH_MATRIX = item("flesh_matrix");
 
+    public static final RegistryObject<Item> ANALYZER = custom("analyzer", AnalyzerItem::new);
     public static final RegistryObject<Item> SPRAYER = custom("sprayer", SprayerItem::new);
     public static final RegistryObject<Item> INHALER = custom("inhaler", InhalerItem::new);
     public static final RegistryObject<Item> RINGER_BAG = custom("ringer_bag", RingerBagItem::new);

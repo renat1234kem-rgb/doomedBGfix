@@ -54,6 +54,7 @@ public class JeiHints implements IModPlugin {
         registration.addIngredientInfo(ChemItems.SPRAYER.get(), Component.translatable("doomedbgfix.jei.sprayer"));
         registration.addIngredientInfo(DoomedItems.RELIEFCREAM_SYRINGE.get(), Component.translatable("doomedbgfix.jei.topical"));
         registration.addIngredientInfo(DoomedItems.WOUNDGLUE_SYRINGE.get(), Component.translatable("doomedbgfix.jei.topical"));
+        registration.addIngredientInfo(ChemItems.ANALYZER.get(), Component.translatable("doomedbgfix.jei.analyzer"));
         topicalFluids(registration);
     }
 }

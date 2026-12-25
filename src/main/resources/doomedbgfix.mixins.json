@@ -31,7 +31,9 @@
     "BleachPourMixin",
     "BleachCraftMixin",
     "BleachSterilizeMixin",
-    "WaterBucketMixin"
+    "WaterBucketMixin",
+    "DressingKeepMixin",
+    "AssayXpMixin"
   ],
   "client": [
     "PuppetSpritesMixin",

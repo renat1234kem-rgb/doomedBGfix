@@ -1704,9 +1704,9 @@
     }
    ],
    "input_fluid": "doomedmatu:distilled_water",
-   "input_mb": 200,
+   "input_mb": 500,
    "output_fluid": "doomedbgfix:chlorhexidine",
-   "output_mb": 150,
+   "output_mb": 400,
    "purity": 55,
    "fe": 1400,
    "ticks": 220,
@@ -1726,9 +1726,9 @@
     }
    ],
    "input_fluid": "doomedmatu:distilled_water",
-   "input_mb": 200,
+   "input_mb": 500,
    "output_fluid": "doomedbgfix:chlorhexidine",
-   "output_mb": 150,
+   "output_mb": 400,
    "purity": 90,
    "fe": 2400,
    "ticks": 320,

@@ -61,14 +61,14 @@ public final class Sprayer {
 
         WoundLedgerService.reconcileRegion(data, part);
         if (antiseptic) {
-            topUpDisinfect(limb, limb.getDisinfectTicks(), Math.round(400 * purity * ml / 10.0f), 3600);
+            topUpDisinfect(limb, limb.getDisinfectTicks(), Math.round(560 * purity * ml / 10.0f), 3600);
             limb.setPain(Math.min(100.0f, limb.getPain() + ml * 0.1f));
         } else if (flesh) {
             regrow(limb, ml * purity);
         } else {
             int before = limb.getDisinfectTicks();
             if (!DrugReflect.applyDrugEffect(patient, data, part, drug, ml * purity)) return;
-            topUpDisinfect(limb, before, Math.round(600 * purity * ml / 10.0f), 6000);
+            topUpDisinfect(limb, before, Math.round(800 * purity * ml / 10.0f), 6000);
         }
         if (chemical > 0.0f) limb.setSkinHealth(Math.max(0.0f, limb.getSkinHealth() - chemical / 100.0f * ml * 0.3f));
         if (microbial > 0.0f && DoomedConfig.infectionEnabled()) {
@@ -101,8 +101,8 @@ public final class Sprayer {
         float muscleMissing = Math.max(0.0f, 100.0f - limb.getMuscleHealth());
         float missing = skinMissing + muscleMissing;
         if (missing <= 0.0f) return;
-        float skin = Math.min(skinMissing, ml * 1.0f);
-        float muscle = Math.min(muscleMissing, ml * 0.8f);
+        float skin = Math.min(skinMissing, ml * 1.7f);
+        float muscle = Math.min(muscleMissing, ml * 1.5f);
         limb.setSkinHealth(limb.getSkinHealth() + skin);
         limb.setMuscleHealth(limb.getMuscleHealth() + muscle);
         limb.setBleed(limb.getBleed() * Math.max(0.0f, 1.0f - (skin + muscle) / missing));

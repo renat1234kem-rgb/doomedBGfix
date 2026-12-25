@@ -123,12 +123,11 @@ public final class BGConfig {
                 .defineInRange("fullWrapBonusUnits", 0.0D, 0.0D, 100.0D);
         BANDAGE_QUALITY_DEFAULT = b.comment("Quality for dressing items not listed in bandageProfiles.")
                 .defineInRange("bandageQualityDefault", 1.0D, 0.05D, 10.0D);
-        DRESSED_RESIDUAL = b.comment("Seep under an already dressed wound, in bleed units.",
-                        "At or below this value it clots to 0 once per second.",
-                        "Above it the dressing loosens (see bandageSoak).",
+        DRESSED_RESIDUAL = b.comment("Seep left when a full wrap ends, in bleed units.",
+                        "At or below this value it clots to 0; bleeding after that loosens the dressing.",
                         "4 units ~ 0.1 L/min. 0 disables clotting.")
                 .defineInRange("dressedResidualBleedUnits", 4.0D, 0.0D, 50.0D);
-        BANDAGE_SOAK = b.comment("A fully wrapped wound that still bleeds (or starts bleeding again) loosens the dressing to 0.5.",
+        BANDAGE_SOAK = b.comment("A limb that bleeds under a dressing above 0.5 (or starts bleeding again) loosens it to 0.5.",
                         "The wound can then be wrapped again right away.")
                 .define("bandageSoak", true);
         BANDAGE_DEBUG = b.comment("Print every bandage step (target, wound progress, bleeding) to the healer's chat.")

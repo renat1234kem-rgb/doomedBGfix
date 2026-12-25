@@ -20,6 +20,7 @@ import ru.renat.doomedbgfix.server.LighterIgnite;
 import ru.renat.doomedbgfix.server.LighterSterilize;
 import ru.renat.doomedbgfix.server.MortarReuse;
 import ru.renat.doomedbgfix.server.SprayerFill;
+import ru.renat.doomedbgfix.server.Analyzer;
 
 @Mod(DoomedBGFix.MODID)
 public final class DoomedBGFix {
@@ -41,5 +42,6 @@ public final class DoomedBGFix {
         MinecraftForge.EVENT_BUS.register(new BagTooltip());
         MinecraftForge.EVENT_BUS.register(new EmptyBagRefill());
         MinecraftForge.EVENT_BUS.register(new SprayerFill());
+        MinecraftForge.EVENT_BUS.register(new Analyzer());
     }
 }

@@ -163,5 +163,12 @@
   "message.doomedbgfix.topical_only": "Это наружное средство, нужен пульверизатор.",
   "doomedbgfix.menu.spray": "Побрызгать",
   "doomedbgfix.jei.sprayer": "Набирается из бочки (ПКМ по бочке), 150 мл. Клик по конечности в панели здоровья тратит 10 мл. Подходит для успокаивающего крема, медицинского клея, хлоргексидина и синтплоти.",
-  "doomedbgfix.jei.topical": "Наружное средство: применяется только пульверизатором. В шприц не набирается."
+  "doomedbgfix.jei.topical": "Наружное средство: применяется только пульверизатором. В шприц не набирается.",
+  "item.doomedbgfix.analyzer": "Анализатор",
+  "tooltip.doomedbgfix.analyzer.calibration": "Калибровка: %s%%",
+  "tooltip.doomedbgfix.analyzer.use": "ПКМ по бочке: анализ (10 мл). ПКМ по машине: взять её калибровку.",
+  "message.doomedbgfix.analyzer.calibrated": "Калибровка взята у машины: %s%%",
+  "message.doomedbgfix.analyzer.too_little": "Для анализа нужно минимум %s мл.",
+  "message.doomedbgfix.analyzer.result": "Чистота: %s%% ±%s, загрязнение: %s%% ±%s",
+  "doomedbgfix.jei.analyzer": "Проверяет чистоту жидкости в бочке (ПКМ), забирая 10 мл. Калибровка тратится на 1%% за анализ; ПКМ по машине копирует её калибровку."
 }

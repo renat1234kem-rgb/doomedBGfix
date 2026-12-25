@@ -163,5 +163,12 @@
   "message.doomedbgfix.topical_only": "This is for external use and needs a sprayer.",
   "doomedbgfix.menu.spray": "Spray",
   "doomedbgfix.jei.sprayer": "Filled from a barrel (right click), 150 mL. Clicking a limb in the health panel uses 10 mL. Takes relief cream, wound glue, chlorhexidine and synthflesh.",
-  "doomedbgfix.jei.topical": "External medicine: sprayer only. It cannot be drawn into a syringe."
+  "doomedbgfix.jei.topical": "External medicine: sprayer only. It cannot be drawn into a syringe.",
+  "item.doomedbgfix.analyzer": "Analyzer",
+  "tooltip.doomedbgfix.analyzer.calibration": "Calibration: %s%%",
+  "tooltip.doomedbgfix.analyzer.use": "Right click a barrel: assay (10 mL). Right click a machine: copy its calibration.",
+  "message.doomedbgfix.analyzer.calibrated": "Calibration copied from the machine: %s%%",
+  "message.doomedbgfix.analyzer.too_little": "An assay needs at least %s mL.",
+  "message.doomedbgfix.analyzer.result": "Purity: %s%% ±%s, contamination: %s%% ±%s",
+  "doomedbgfix.jei.analyzer": "Assays the fluid in a barrel (right click), using 10 mL. Each assay costs 1%% calibration; right click a machine to copy its calibration."
 }

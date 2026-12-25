@@ -94,11 +94,12 @@ public final class BandageRework {
             wound.setBleeding(floor);
             changed = true;
         }
-        if (result == CoopMedical.BandageProgressResult.COMPLETED && BGConfig.bandageSoak()
-                && wound.dressingProgress() >= WRAPPED && wound.bleeding() > seepLimit()) {
-            wound.setDressingProgress(LOOSENED);
+        // What little still seeps when a full wrap ends clots under it; anything more rolls the bandage back below.
+        boolean finished = result == CoopMedical.BandageProgressResult.COMPLETED;
+        if (finished && wound.dressingProgress() >= WRAPPED
+                && wound.bleeding() > 0f && wound.bleeding() <= BGConfig.dressedResidualBleedUnits()) {
+            wound.setBleeding(0f);
             changed = true;
-            healer.displayClientMessage(Component.translatable("doomedbgfix.bandage.soaked"), true);
         }
         if (BGConfig.bandageDebug()) {
             healer.sendSystemMessage(Component.literal(String.format(Locale.ROOT,
@@ -107,62 +108,72 @@ public final class BandageRework {
         }
         if (changed) {
             WoundLedgerService.applyProjection(data.getLimb(part));
-            DoomedDataUtil.sync(patient);
         }
+        if (finished) changed |= settle(patient, data, part);
+        if (changed) DoomedDataUtil.sync(patient);
     }
 
     public static void tick(ServerPlayer player, DoomedData data) {
-        if (data == null || !data.isActive() || player.tickCount % 20 != 0) return;
-        float seep = BGConfig.dressedResidualBleedUnits();
-        boolean loosen = BGConfig.bandageSoak();
-        long now = player.serverLevel().getGameTime();
+        if (data == null || !data.isActive() || player.tickCount % 10 != 0) return;
         boolean sync = false;
-
         for (BodyPart part : BodyPart.values()) {
-            LimbData limb = data.getLimb(part);
-            if (limb == null || limb.isDismembered()) continue;
-
-            boolean wrapped = false;
-            boolean clotted = false;
-            float wrappedBleed = 0f;
-            float total = 0f;
-            for (WoundRecord w : limb.getWounds()) {
-                total += w.bleeding();
-                if (w.dressing() == DressingVisual.NONE) continue;
-                if (seep > 0f && w.bleeding() > 0f && w.bleeding() <= seep) {
-                    w.setBleeding(0f);
-                    clotted = true;
-                }
-                if (w.dressingProgress() >= WRAPPED && !beingWrapped(w.id(), now)) {
-                    wrapped = true;
-                    wrappedBleed += w.bleeding();
-                }
-            }
-            if (clotted) {
-                WoundLedgerService.applyProjection(limb);
-                sync = true;
-            }
-            if (!loosen || !wrapped) continue;
-
-            float unattributed = Math.max(0f, limb.getBleed() - total);
-            if (wrappedBleed > seepLimit() || unattributed > MIN_SEEP) {
-                loosen(player, data, part, limb);
-                sync = true;
-            }
+            sync |= settle(player, data, part);
         }
         if (sync) DoomedDataUtil.sync(player);
     }
 
-    private static void loosen(ServerPlayer player, DoomedData data, BodyPart part, LimbData limb) {
-        WoundLedgerService.reconcileRegion(data, part);
-        long now = player.serverLevel().getGameTime();
+    /**
+     * A bandage belongs to the limb, not to one wound of it. Wounds that appear later lie under the same bandage, and
+     * while the limb still bleeds the bandage cannot stay above half: it rolls back there and can be wrapped again.
+     * Returns true when something visible changed.
+     */
+    private static boolean settle(ServerPlayer patient, DoomedData data, BodyPart part) {
+        LimbData limb = data.getLimb(part);
+        if (limb == null || limb.isDismembered() || !dressed(limb)) return false;
+        long now = patient.serverLevel().getGameTime();
         for (WoundRecord w : limb.getWounds()) {
-            if (w.dressing() != DressingVisual.NONE && w.dressingProgress() >= WRAPPED && !beingWrapped(w.id(), now)) {
-                w.setDressingProgress(LOOSENED);
+            if (beingWrapped(w.id(), now)) return false;
+        }
+        WoundLedgerService.reconcileRegion(data, part);
+
+        float level = 0f;
+        DressingVisual visual = DressingVisual.NONE;
+        for (WoundRecord w : limb.getWounds()) {
+            if (w.dressing() != DressingVisual.NONE && w.dressingProgress() >= level) {
+                level = w.dressingProgress();
+                visual = w.dressing();
             }
         }
-        WoundLedgerService.applyProjection(limb);
-        player.displayClientMessage(Component.translatable("doomedbgfix.bandage.soaked"), true);
+        if (visual == DressingVisual.NONE) return false;
+
+        boolean bleeding = limb.getBleed() > MIN_SEEP;
+        boolean rollback = BGConfig.bandageSoak() && bleeding && level > LOOSENED + 0.001f;
+        float target = rollback ? LOOSENED : level;
+
+        boolean changed = false;
+        WoundRecord worst = null;
+        for (WoundRecord w : limb.getWounds()) {
+            if (worst == null || w.bleeding() > worst.bleeding()) worst = w;
+            boolean bare = w.dressing() == DressingVisual.NONE;
+            if (bare || w.dressingProgress() < target - 0.001f || (rollback && w.dressingProgress() > target)) {
+                w.setDressing(visual);
+                w.setDressingProgress(target);
+                // A closed wound cannot hold a dressing; setting it again every time would sync for ever.
+                changed |= w.dressing() != DressingVisual.NONE;
+            }
+        }
+        // The next wrap has to go onto the wound that is actually bleeding.
+        if (bleeding && worst != null && worst.bleeding() > 0f) limb.setSelectedWoundId(worst.id());
+        if (changed) WoundLedgerService.applyProjection(limb);
+        if (rollback) patient.displayClientMessage(Component.translatable("doomedbgfix.bandage.soaked"), true);
+        return changed || rollback;
+    }
+
+    private static boolean dressed(LimbData limb) {
+        for (WoundRecord w : limb.getWounds()) {
+            if (w.dressing() != DressingVisual.NONE) return true;
+        }
+        return false;
     }
 
     private static boolean beingWrapped(long woundId, long now) {
@@ -170,10 +181,6 @@ public final class BandageRework {
             if (wrap.woundId == woundId && wrap.until > now) return true;
         }
         return false;
-    }
-
-    private static float seepLimit() {
-        return Math.max(BGConfig.dressedResidualBleedUnits(), MIN_SEEP);
     }
 
     public static void forget(UUID player) {
