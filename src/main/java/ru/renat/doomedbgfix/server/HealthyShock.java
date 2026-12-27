@@ -6,7 +6,6 @@ import net.mattlives.doomedmatu.capability.DoomedData;
 import net.mattlives.doomedmatu.capability.DoomedDataUtil;
 import net.mattlives.doomedmatu.registry.DoomedItems;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -45,10 +44,6 @@ public final class HealthyShock {
         long until = patient.serverLevel().getGameTime() + Math.round(seconds * 20.0f);
         patient.getPersistentData().putLong(KEY, until);
 
-        healer.displayClientMessage(Component.translatable("message.doomedbgfix.healthy_shock"), true);
-        if (patient != healer) {
-            patient.displayClientMessage(Component.translatable("message.doomedbgfix.healthy_shock.patient"), true);
-        }
         DoomedDataUtil.sync(patient);
     }
 
@@ -64,7 +59,6 @@ public final class HealthyShock {
         data.setFibrillation(0.0f);
         data.setHeartRate(140.0f);
         data.setInCardiacArrest(false);
-        sp.displayClientMessage(Component.translatable("message.doomedbgfix.healthy_shock.recovered"), true);
         DoomedDataUtil.sync(sp);
     }
 }

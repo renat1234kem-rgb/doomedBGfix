@@ -1,6 +1,5 @@
 package ru.renat.doomedbgfix.bag;
 
-import net.mattlives.doomedmatu.block.entity.FluidBarrelBlockEntity;
 import net.mattlives.doomedmatu.body.BloodType;
 import net.mattlives.doomedmatu.body.ContagionHandler;
 import net.mattlives.doomedmatu.capability.DoomedData;
@@ -8,12 +7,13 @@ import net.mattlives.doomedmatu.capability.DoomedDataUtil;
 import net.mattlives.doomedmatu.item.BloodBagItem;
 import net.mattlives.doomedmatu.item.FluidSyringeItem;
 import net.mattlives.doomedmatu.registry.DoomedItems;
+import net.mattlives.doomedmatu.registry.DoomedSounds;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import ru.renat.doomedbgfix.config.BGConfig;
@@ -23,18 +23,13 @@ import java.util.Locale;
 
 public final class EmptyBagRefill {
 
+    /**
+     * Only the use-item event: a right click on a chest or a machine must still open it, and a click on any other block
+     * ends up here anyway.
+     */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public void onUseItem(PlayerInteractEvent.RightClickItem event) {
         if (draw(event.getEntity() instanceof ServerPlayer sp ? sp : null, event.getHand(), event.getItemStack())) {
-            event.setCanceled(true);
-        }
-    }
-
-    @SubscribeEvent(priority = EventPriority.LOW)
-    public void onUseBlock(PlayerInteractEvent.RightClickBlock event) {
-        if (event.getLevel().getBlockEntity(event.getPos()) instanceof FluidBarrelBlockEntity) return;
-        if (draw(event.getEntity() instanceof ServerPlayer sp ? sp : null, event.getHand(), event.getItemStack())) {
-            event.setUseItem(Event.Result.DENY);
             event.setCanceled(true);
         }
     }
@@ -61,17 +56,24 @@ public final class EmptyBagRefill {
         }
 
         BloodType type = d.getBloodType() == BloodType.UNKNOWN ? BloodType.fromUuid(sp.getUUID()) : d.getBloodType();
+        d.setBloodType(type);
         d.removeWholeBlood(litres);
 
         ItemStack full = BloodBagItem.typed(DoomedItems.BLOOD_BAG_HUMAN.get(), type);
+        BloodBagItem.initializeFresh(full, sp.level());
         BagVolume.set(full, BagVolume.FULL);
-        FluidSyringeItem.addBloodPathogens(full, ContagionHandler.bloodPathogenMask(d));
-        if (BGConfig.cleanRefilledBag()) FluidSyringeItem.setContaminated(full, false);
+        // the donor's pathogens always go into the bag; what an earlier use left behind only if refills are not cleaned
+        int pathogens = ContagionHandler.bloodPathogenMask(d);
+        if (!BGConfig.cleanRefilledBag()) {
+            pathogens |= FluidSyringeItem.bloodPathogenMask(stack);
+            if (FluidSyringeItem.isPhysicallyContaminated(stack)) FluidSyringeItem.setContaminated(full, true);
+        }
+        FluidSyringeItem.addBloodPathogens(full, pathogens);
 
         if (!sp.isCreative()) stack.shrink(1);
         BagVolume.give(sp, full);
 
-        say(sp, "doomedbgfix.refill.done", type.label(), Math.round(litres * 1000f), fmt(litres));
+        sp.level().playSound(null, sp.blockPosition(), DoomedSounds.SYRINGE.get(), SoundSource.PLAYERS, 0.6f, 0.7f);
         DoomedDataUtil.sync(sp);
         return true;
     }

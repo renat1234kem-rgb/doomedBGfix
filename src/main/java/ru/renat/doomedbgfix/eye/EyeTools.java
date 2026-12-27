@@ -6,7 +6,7 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import ru.renat.doomedbgfix.registry.EyeItems;
+import ru.renat.doomedbgfix.registry.BGItems;
 
 public final class EyeTools {
 
@@ -28,6 +28,6 @@ public final class EyeTools {
     }
 
     public static boolean isImplant(ItemStack stack) {
-        return stack != null && !stack.isEmpty() && stack.is(EyeItems.EYE_IMPLANT.get());
+        return stack != null && !stack.isEmpty() && stack.is(BGItems.EYE_IMPLANT.get());
     }
 }

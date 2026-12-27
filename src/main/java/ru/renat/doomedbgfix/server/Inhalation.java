@@ -87,7 +87,6 @@ public final class Inhalation {
         impurities(data, drained);
         patient.level().playSound(null, patient.getX(), patient.getY() + 1.4, patient.getZ(),
             SoundEvents.BOTTLE_EMPTY, SoundSource.PLAYERS, 0.5f, 1.7f);
-        say(healer, "message.doomedbgfix.inhaler.done", drained.getAmount(), handler.getFluidInTank(0).getAmount());
         DoomedDataUtil.sync(patient);
         if (healer != patient) DoomedDataUtil.sync(healer);
         return true;
@@ -111,7 +110,7 @@ public final class Inhalation {
         }
     }
 
-    private static void say(ServerPlayer sp, String key, Object... args) {
-        sp.displayClientMessage(Component.translatable(key, args), true);
+    private static void say(ServerPlayer sp, String key) {
+        sp.displayClientMessage(Component.translatable(key), true);
     }
 }

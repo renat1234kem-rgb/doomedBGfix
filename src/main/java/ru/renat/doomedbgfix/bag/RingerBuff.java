@@ -3,11 +3,8 @@ package ru.renat.doomedbgfix.bag;
 import net.mattlives.doomedmatu.capability.DoomedData;
 import net.mattlives.doomedmatu.config.DoomedConfig;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import ru.renat.doomedbgfix.config.BGConfig;
-
-import java.util.Locale;
 
 /**
  * Ringer's solution from a bag: +1% red cells per 100 mL at once, plus a regeneration buff of one minute per 100 mL.
@@ -35,8 +32,10 @@ public final class RingerBuff {
         long cap = Math.round(BGConfig.ringerBuffMaxMinutes() * 1200.0f);
         long total = Math.min(cap, remaining + add);
         tag.putLong(KEY, now + total);
-        patient.displayClientMessage(Component.translatable("message.doomedbgfix.ringer",
-            String.format(Locale.ROOT, "%.0f", gain * 100.0f), total / 20L), true);
+    }
+
+    public static int ticksLeft(ServerPlayer sp) {
+        return (int) Math.max(0L, sp.getPersistentData().getLong(KEY) - sp.level().getGameTime());
     }
 
     public static void tick(ServerPlayer sp, DoomedData data) {

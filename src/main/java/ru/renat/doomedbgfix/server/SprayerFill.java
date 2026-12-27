@@ -4,6 +4,7 @@ import net.mattlives.doomedmatu.block.entity.FluidBarrelBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
@@ -39,6 +40,6 @@ public final class SprayerFill {
         barrel.setChanged();
         BlockState state = event.getLevel().getBlockState(pos);
         event.getLevel().sendBlockUpdated(pos, state, state, 3);
-        sp.displayClientMessage(Component.translatable("message.doomedbgfix.sprayer.filled", moved), true);
+        Sprayer.playAt(sp, SoundEvents.BOTTLE_FILL, 1.4f);
     }
 }

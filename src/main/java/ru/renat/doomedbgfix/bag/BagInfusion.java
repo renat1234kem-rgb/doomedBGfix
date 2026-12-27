@@ -33,13 +33,9 @@ public final class BagInfusion {
 
     public static boolean handles(ServerPlayer healer, DrugType drug) {
         if (drug == DrugType.BLOOD) return find(healer, drug) != null;
-        return drug == DrugType.SALINE && held(healer) != null;
-    }
-
-    private static ItemStack held(ServerPlayer healer) {
-        if (BagVolume.isSaline(healer.getMainHandItem())) return healer.getMainHandItem();
-        if (BagVolume.isSaline(healer.getOffhandItem())) return healer.getOffhandItem();
-        return null;
+        // saline only counts when the bag is actually in a hand
+        return drug == DrugType.SALINE
+                && (BagVolume.isSaline(healer.getMainHandItem()) || BagVolume.isSaline(healer.getOffhandItem()));
     }
 
     public static ItemStack find(ServerPlayer healer, DrugType drug) {
@@ -66,15 +62,11 @@ public final class BagInfusion {
 
         boolean blood = drug == DrugType.BLOOD;
         ItemStack bag = find(healer, drug);
-        if (bag == null) {
-            healer.displayClientMessage(Component.translatable(blood ? "doomedbgfix.infusion.no_blood" : "doomedbgfix.infusion.no_saline"), true);
-            return;
-        }
+        if (bag == null) return;
 
         int use = Math.min(Math.max(0, Math.round(requestedUnits)), BagVolume.get(bag));
         if (use <= 0) return;
         float frac = use / (float) BagVolume.FULL;
-        int capacityMl = BagVolume.capacityMl(bag);
 
         if (blood) {
             BloodBagItem.settleAge(healer.level(), bag, 1.0f);
@@ -90,7 +82,6 @@ public final class BagInfusion {
                 limb.setInfection(Math.max(limb.getInfection(), 12f));
                 BagVolume.consume(healer, data, bag, BagVolume.get(bag));
                 healer.displayClientMessage(Component.translatable("doomedbgfix.infusion.saline_expired"), true);
-                patient.displayClientMessage(Component.translatable("doomedbgfix.infusion.not_clean"), true);
                 DoomedDataUtil.sync(patient);
                 return;
             }
@@ -102,17 +93,13 @@ public final class BagInfusion {
         if (blood) {
             transfuse(healer, patient, data, part, bag, frac);
         } else {
-            if (BagVolume.isRinger(bag)) RingerBuff.apply(patient, data, BagVolume.mlFor(capacityMl, use));
+            if (BagVolume.isRinger(bag)) RingerBuff.apply(patient, data, BagVolume.mlFor(BagVolume.capacityMl(bag), use));
             data.setBloodVolume(data.getBloodVolume() + 0.5f * frac);
             data.setBloodViscosity(data.getBloodViscosity() - 40f * frac);
             Consumption.drink(patient, data, 60f * frac);
         }
 
-        int left = BagVolume.consume(healer, data, bag, use);
-        if (left > 0) {
-            healer.displayClientMessage(Component.translatable("doomedbgfix.infusion.pushed", use,
-                    BagVolume.mlFor(capacityMl, left)), true);
-        }
+        BagVolume.consume(healer, data, bag, use);
 
         patient.level().playSound(null, patient.getX(), patient.getY(), patient.getZ(),
                 DoomedSounds.SYRINGE.get(), SoundSource.PLAYERS, 0.6f, 0.9f);
@@ -132,7 +119,6 @@ public final class BagInfusion {
         if (FluidSyringeItem.isPhysicallyContaminated(bag)) {
             LimbData limb = data.getLimb(part);
             limb.setInfection(Math.min(100f, limb.getInfection() + 12f));
-            patient.displayClientMessage(Component.translatable("doomedbgfix.infusion.bag_used"), true);
         }
         int carried = FluidSyringeItem.bloodPathogenMask(bag);
         OripathyHandler.transfusion(patient, data, part, carried);
@@ -150,12 +136,7 @@ public final class BagInfusion {
         float clash = donor.mismatchSeverity(recipient);
         float raw = Math.min(100f, clash + divergence);
         float mismatch = raw * frac;
-        if (mismatch <= 0f) {
-            if (donor != BloodType.UNKNOWN) {
-                patient.displayClientMessage(Component.translatable("doomedbgfix.infusion.compatible", donor.label()), true);
-            }
-            return;
-        }
+        if (mismatch <= 0f) return;
         TransfusionReactionHandler.start(patient, data, mismatch, 0.75f * frac * (1.2f + raw / 100f));
         Component why = clash <= 0f
                 ? Component.translatable("doomedbgfix.infusion.reject_body")

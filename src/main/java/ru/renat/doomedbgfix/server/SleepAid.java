@@ -18,8 +18,12 @@ public final class SleepAid {
 
     private SleepAid() {}
 
+    public static int ticksLeft(ServerPlayer sp) {
+        return (int) Math.max(0L, sp.getPersistentData().getLong(KEY) - sp.level().getGameTime());
+    }
+
     public static boolean active(ServerPlayer sp) {
-        return sp.getPersistentData().getLong(KEY) > sp.level().getGameTime();
+        return ticksLeft(sp) > 0;
     }
 
     @SubscribeEvent

@@ -11,7 +11,7 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.registries.ForgeRegistries;
 import ru.renat.doomedbgfix.DoomedBGFix;
 import ru.renat.doomedbgfix.registry.ChemFluids;
-import ru.renat.doomedbgfix.registry.ChemItems;
+import ru.renat.doomedbgfix.registry.BGItems;
 
 import java.lang.reflect.Method;
 
@@ -49,12 +49,12 @@ public class JeiHints implements IModPlugin {
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
         registration.addIngredientInfo(DoomedItems.SALINE.get(), Component.translatable("doomedbgfix.jei.saline"));
-        registration.addIngredientInfo(ChemItems.RINGER_BAG.get(), Component.translatable("doomedbgfix.jei.ringer"));
-        registration.addIngredientInfo(ChemItems.INHALER.get(), Component.translatable("doomedbgfix.jei.inhaler"));
-        registration.addIngredientInfo(ChemItems.SPRAYER.get(), Component.translatable("doomedbgfix.jei.sprayer"));
+        registration.addIngredientInfo(BGItems.RINGER_BAG.get(), Component.translatable("doomedbgfix.jei.ringer"));
+        registration.addIngredientInfo(BGItems.INHALER.get(), Component.translatable("doomedbgfix.jei.inhaler"));
+        registration.addIngredientInfo(BGItems.SPRAYER.get(), Component.translatable("doomedbgfix.jei.sprayer"));
         registration.addIngredientInfo(DoomedItems.RELIEFCREAM_SYRINGE.get(), Component.translatable("doomedbgfix.jei.topical"));
         registration.addIngredientInfo(DoomedItems.WOUNDGLUE_SYRINGE.get(), Component.translatable("doomedbgfix.jei.topical"));
-        registration.addIngredientInfo(ChemItems.ANALYZER.get(), Component.translatable("doomedbgfix.jei.analyzer"));
+        registration.addIngredientInfo(BGItems.ANALYZER.get(), Component.translatable("doomedbgfix.jei.analyzer"));
         topicalFluids(registration);
     }
 }

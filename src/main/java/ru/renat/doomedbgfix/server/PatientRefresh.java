@@ -5,7 +5,7 @@ import net.mattlives.doomedmatu.capability.DoomedData;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import ru.renat.doomedbgfix.net.BGNetwork;
-import ru.renat.doomedbgfix.net.S2CPatientStatePacket;
+import ru.renat.doomedbgfix.net.Packets;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -33,7 +33,7 @@ public final class PatientRefresh {
         if (healer == patient || healer.distanceToSqr(patient) > MAX_DIST_SQ || !healer.hasLineOfSight(patient)) return;
         DoomedData data = CutBridge.data(patient);
         if (data == null || !data.isActive()) return;
-        BGNetwork.sendPatientState(healer, new S2CPatientStatePacket(PatientSnapshot.of(data)));
+        BGNetwork.send(healer, new Packets.PatientState(PatientSnapshot.of(data)));
     }
 
     public static void forget(UUID player) {

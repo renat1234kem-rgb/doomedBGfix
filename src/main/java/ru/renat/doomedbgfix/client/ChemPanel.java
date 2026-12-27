@@ -13,6 +13,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -40,21 +41,19 @@ public final class ChemPanel {
 
         int glass = menu.glassCondition();
         int potential = info == null ? 100 : info.purity();
-        MutableComponent sources = Component.empty();
-        if (info != null) sources.append(Component.translatable("doomedbgfix.chem.src.recipe", info.purity()));
+        List<Component> sources = new ArrayList<>();
+        if (info != null) sources.add(Component.translatable("doomedbgfix.chem.src.recipe", info.purity()));
         if (glass >= 0) {
             int ceiling = Glassware.ceiling(glass);
             potential = Math.min(potential, ceiling);
-            if (!sources.getString().isEmpty()) sources.append(" · ");
-            sources.append(Component.translatable("doomedbgfix.chem.src.flask", ceiling));
+            sources.add(Component.translatable("doomedbgfix.chem.src.flask", ceiling));
         }
         int input = menu.chargeQuality();
         if (input >= 0) {
             int recovery = info == null ? 0 : Math.min(info.recovery(), Math.round((100 - input) * 0.2f));
             int cap = Math.min(100, input + recovery);
             potential = Math.min(potential, cap);
-            if (!sources.getString().isEmpty()) sources.append(" · ");
-            sources.append(Component.translatable("doomedbgfix.chem.src.input", cap));
+            sources.add(Component.translatable("doomedbgfix.chem.src.input", cap));
         }
 
         int sterility = menu.equipmentSterility();
@@ -90,9 +89,9 @@ public final class ChemPanel {
         g.fill(x, y, x + WIDTH, y + h, 0xE0101820);
 
         int ty = y + 5;
-        g.drawString(font, Component.translatable("doomedbgfix.chem.max_purity", potential)
-                .append(Component.literal("  ").append(Component.empty().append(sources))), x + 6, ty,
-                potential >= 90 ? GOOD : potential >= 70 ? WARN : BAD, false);
+        MutableComponent header = Component.translatable("doomedbgfix.chem.max_purity", potential).append("  ");
+        for (int i = 0; i < sources.size(); i++) header.append(i == 0 ? "" : " · ").append(sources.get(i));
+        g.drawString(font, header, x + 6, ty, potential >= 90 ? GOOD : potential >= 70 ? WARN : BAD, false);
         ty += LINE;
 
         Component sterile = sterilityPenalty > 0 || vesselCarry > 0

@@ -14,19 +14,18 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import ru.renat.doomedbgfix.DoomedBGFix;
 import ru.renat.doomedbgfix.net.BGNetwork;
-import ru.renat.doomedbgfix.net.C2SBarrelQueryPacket;
-import ru.renat.doomedbgfix.net.S2CBarrelInfoPacket;
+import ru.renat.doomedbgfix.net.Packets;
 
 @Mod.EventBusSubscriber(modid = DoomedBGFix.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public final class BarrelPeek {
 
     private static BlockPos looking;
-    private static S2CBarrelInfoPacket info;
+    private static Packets.BarrelInfo info;
     private static int wait;
 
     private BarrelPeek() {}
 
-    public static void accept(S2CBarrelInfoPacket packet) { info = packet; }
+    public static void accept(Packets.BarrelInfo packet) { info = packet; }
 
     @SubscribeEvent
     public static void onTick(TickEvent.ClientTickEvent event) {
@@ -50,7 +49,7 @@ public final class BarrelPeek {
         }
         if (--wait <= 0) {
             wait = 10;
-            BGNetwork.CHANNEL.sendToServer(new C2SBarrelQueryPacket(target));
+            BGNetwork.toServer(new Packets.BarrelQuery(target));
         }
     }
 
@@ -66,7 +65,7 @@ public final class BarrelPeek {
             return;
         }
         gg.drawString(mc.font, info.fluid().getDisplayName(), x, y, 0xFFFFFF);
-        gg.drawString(mc.font, Component.translatable("doomedbgfix.barrel.amount", info.fluid().getAmount(), 16000),
+        gg.drawString(mc.font, Component.translatable("doomedbgfix.barrel.amount", info.fluid().getAmount(), FluidBarrelBlockEntity.CAPACITY),
                 x, y + 10, 0xC0C0C0);
         if (info.purity() >= 0) {
             gg.drawString(mc.font, Component.translatable("doomedbgfix.barrel.purity", info.purity(), info.spread()), x, y + 20, 0xC0C0C0);

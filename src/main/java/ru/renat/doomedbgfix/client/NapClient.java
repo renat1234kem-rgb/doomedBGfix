@@ -3,18 +3,20 @@ package ru.renat.doomedbgfix.client;
 import net.mattlives.doomedmatu.client.ClientDoomedData;
 import net.mattlives.doomedmatu.network.DoomedNetwork;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.client.player.Input;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.MovementInputUpdateEvent;
+import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import ru.renat.doomedbgfix.DoomedBGFix;
-import ru.renat.doomedbgfix.net.S2CNapPosePacket;
+import ru.renat.doomedbgfix.net.Packets;
 
 import java.util.HashMap;
 import java.util.Iterator;
@@ -29,7 +31,7 @@ public final class NapClient {
 
     private NapClient() {}
 
-    public static void accept(S2CNapPosePacket packet) {
+    public static void accept(Packets.NapPose packet) {
         if (packet.napping()) LYING.put(packet.entityId(), TTL_TICKS);
         else if (LYING.containsKey(packet.entityId())) LYING.put(packet.entityId(), 0);
     }
@@ -74,5 +76,13 @@ public final class NapClient {
             DoomedNetwork.sendToggleNap();
         }
         sneakHeld = sneak;
+    }
+
+    @SubscribeEvent
+    public static void onHud(RenderGuiEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.screen != null || mc.player == null || mc.player.isSleeping() || !ClientDoomedData.isNapping()) return;
+        event.getGuiGraphics().drawCenteredString(mc.font, Component.translatable("doomedbgfix.nap.wake"),
+                event.getWindow().getGuiScaledWidth() / 2, event.getWindow().getGuiScaledHeight() - 70, 0x9A9A9A);
     }
 }

@@ -18,9 +18,7 @@ import ru.renat.doomedbgfix.cut.CutMath;
 import ru.renat.doomedbgfix.cut.CutProgress;
 import ru.renat.doomedbgfix.cut.LimbCut;
 import ru.renat.doomedbgfix.net.BGNetwork;
-import ru.renat.doomedbgfix.net.LimbView;
-import ru.renat.doomedbgfix.net.S2CCutStatePacket;
-import ru.renat.doomedbgfix.net.S2COpenCutPacket;
+import ru.renat.doomedbgfix.net.Packets;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -28,7 +26,25 @@ import java.util.UUID;
 
 public final class CutSessions {
 
-    private static final Map<UUID, CutSession> BY_OPERATOR = new HashMap<>();
+    private static final class Session {
+        final long token;
+        final int patientId;
+        final BodyPart part;
+        final DismemberService.CutTool tool;
+        final boolean self;
+        long lastInputTick;
+
+        Session(long token, int patientId, BodyPart part, DismemberService.CutTool tool, boolean self, long tick) {
+            this.token = token;
+            this.patientId = patientId;
+            this.part = part;
+            this.tool = tool;
+            this.self = self;
+            this.lastInputTick = tick;
+        }
+    }
+
+    private static final Map<UUID, Session> BY_OPERATOR = new HashMap<>();
 
     private CutSessions() {}
 
@@ -64,8 +80,7 @@ public final class CutSessions {
         long token = operator.getRandom().nextLong();
         if (token == 0L) token = 1L;
         long now = operator.serverLevel().getGameTime();
-        BY_OPERATOR.put(operator.getUUID(), new CutSession(token, operator.getUUID(), patient.getUUID(),
-                patientId, part, tool, operator == patient, now));
+        BY_OPERATOR.put(operator.getUUID(), new Session(token, patientId, part, tool, operator == patient, now));
 
         DoomedData pd = CutBridge.data(patient);
         LimbCut cut = CutCapability.cut(patient, part);
@@ -74,20 +89,21 @@ public final class CutSessions {
         cut.heal(limb.getSkinHealth(), limb.getMuscleHealth(), BGConfig.decayScale());
         CutBone.tick(pd, part, cut);
 
-        BGNetwork.sendOpen(operator, new S2COpenCutPacket(part.ordinal(), patientId, token, cut.layers(),
-                tool.ordinal(), LimbView.of(pd, part), PatientSnapshot.of(pd), forceInteractive));
+        BGNetwork.send(operator, new Packets.OpenCut(part.ordinal(), patientId, token, cut.layers(),
+                tool.ordinal(), Packets.LimbView.of(pd, part), PatientSnapshot.of(pd), forceInteractive));
     }
 
     public static void work(ServerPlayer operator, long token, int partOrdinal, float work, int reversals, float contact) {
-        CutSession session = BY_OPERATOR.get(operator.getUUID());
-        if (session == null || session.token != token || partOrdinal < 0 || partOrdinal >= BodyPart.values().length) return;
-        BodyPart part = BodyPart.values()[partOrdinal];
+        Session session = BY_OPERATOR.get(operator.getUUID());
+        if (session == null || session.token != token || partOrdinal < 0 || partOrdinal >= BodyPart.VALUES.length) return;
+        BodyPart part = BodyPart.VALUES[partOrdinal];
         if (part != session.part) return;
 
         ServerPlayer patient = session.self ? operator : CoopMedical.resolvePatient(operator, session.patientId);
         if (!valid(operator, patient, session)) {
             BY_OPERATOR.remove(operator.getUUID());
-            BGNetwork.sendState(operator, new S2CCutStatePacket(partOrdinal, session.patientId, token, new float[LimbCut.LAYERS], false, false, null));
+            BGNetwork.send(operator, new Packets.CutState(partOrdinal, session.patientId, token,
+                    new float[LimbCut.LAYERS], false, false, null));
             return;
         }
         long now = operator.serverLevel().getGameTime();
@@ -129,11 +145,11 @@ public final class CutSessions {
             DoomedDataUtil.sync(patient);
         }
 
-        BGNetwork.sendState(operator, new S2CCutStatePacket(partOrdinal, session.patientId, token,
-                cut.layers(), !severed, severed, LimbView.of(pd, part)));
+        BGNetwork.send(operator, new Packets.CutState(partOrdinal, session.patientId, token,
+                cut.layers(), !severed, severed, Packets.LimbView.of(pd, part)));
     }
 
-    private static boolean finish(ServerPlayer operator, ServerPlayer patient, DoomedData pd, CutSession session) {
+    private static boolean finish(ServerPlayer operator, ServerPlayer patient, DoomedData pd, Session session) {
         BodyPart part = session.part;
         boolean done = DismemberService.performOn(operator, patient, pd, part, session.tool);
         if (!done) return false;
@@ -151,12 +167,11 @@ public final class CutSessions {
     }
 
     public static void stop(ServerPlayer operator, long token) {
-        CutSession session = BY_OPERATOR.get(operator.getUUID());
+        Session session = BY_OPERATOR.get(operator.getUUID());
         if (session != null && session.token == token) BY_OPERATOR.remove(operator.getUUID());
-
     }
 
-    private static boolean valid(ServerPlayer operator, ServerPlayer patient, CutSession session) {
+    private static boolean valid(ServerPlayer operator, ServerPlayer patient, Session session) {
         if (operator == null || patient == null || !operator.isAlive() || !patient.isAlive()) return false;
         if (!session.self && !DoomedConfig.crossPlayerAmputation()) return false;
         if (DismemberService.cutTool(operator.getMainHandItem()) != session.tool) return false;
@@ -173,7 +188,7 @@ public final class CutSessions {
         if (progress == null) return;
         long now = player.serverLevel().getGameTime();
 
-        CutSession session = BY_OPERATOR.get(player.getUUID());
+        Session session = BY_OPERATOR.get(player.getUUID());
         if (session != null && now - session.lastInputTick > BGConfig.idleTimeoutTicks()) {
             BY_OPERATOR.remove(player.getUUID());
             session = null;
@@ -191,9 +206,10 @@ public final class CutSessions {
             cut.heal(limb.getSkinHealth(), limb.getMuscleHealth(), BGConfig.decayScale());
             CutBone.tick(data, part, cut);
             if (!cut.touched() && CutWounds.find(data, part, cut) == null) cut.reset();
-            if (session != null && session.part == part && now % 20L == 0L) {
-                BGNetwork.sendState(player, new S2CCutStatePacket(part.ordinal(), session.patientId,
-                        session.token, cut.layers(), true, false, LimbView.of(data, part)));
+            // only while operating on oneself: these are this player's layers, not a coop patient's
+            if (session != null && session.self && session.part == part && now % 20L == 0L) {
+                BGNetwork.send(player, new Packets.CutState(part.ordinal(), session.patientId,
+                        session.token, cut.layers(), true, false, Packets.LimbView.of(data, part)));
             }
         }
     }

@@ -21,9 +21,7 @@ import ru.renat.doomedbgfix.eye.EyeCutModel;
 import ru.renat.doomedbgfix.eye.EyeImplantHandler;
 import ru.renat.doomedbgfix.eye.EyeTools;
 import ru.renat.doomedbgfix.net.BGNetwork;
-import ru.renat.doomedbgfix.net.LimbView;
-import ru.renat.doomedbgfix.net.S2CEyeCutStatePacket;
-import ru.renat.doomedbgfix.net.S2COpenEyeCutPacket;
+import ru.renat.doomedbgfix.net.Packets;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -31,7 +29,30 @@ import java.util.UUID;
 
 public final class EyeCutSessions {
 
-    private static final Map<UUID, EyeCutSession> BY_OPERATOR = new HashMap<>();
+    private static final class Session {
+        final long token;
+        final int patientId;
+        final boolean self;
+        final BodyPart part;
+        final int mode;
+        final float[] seg = new float[EyeCutModel.SEGMENTS];
+        long lastInputTick;
+
+        Session(long token, int patientId, boolean self, BodyPart part, int mode, long tick) {
+            this.token = token;
+            this.patientId = patientId;
+            this.self = self;
+            this.part = part;
+            this.mode = mode;
+            this.lastInputTick = tick;
+        }
+
+        int stage() {
+            return EyeCutModel.currentStage(seg, mode);
+        }
+    }
+
+    private static final Map<UUID, Session> BY_OPERATOR = new HashMap<>();
 
     private static final float MAX_PER_TICK = 0.045f;
     private static final float MAX_PER_PACKET = 0.30f;
@@ -122,18 +143,16 @@ public final class EyeCutSessions {
         long token = operator.getRandom().nextLong();
         if (token == 0L) token = 1L;
         long now = operator.serverLevel().getGameTime();
-        EyeCutSession s = new EyeCutSession(token, operator.getUUID(), patient.getUUID(),
-                self ? -1 : patient.getId(), self, part, mode, now);
+        Session s = new Session(token, self ? -1 : patient.getId(), self, part, mode, now);
 
         if (mode == EyeCutModel.MODE_CUT) {
-
             float implied = Math.min(OPEN_CAP, EyeCutModel.impliedFromMuscle(pd.getLimb(part).getMuscleHealth()));
             EyeCutModel.fromTotal(implied, mode, s.seg);
         }
         BY_OPERATOR.put(operator.getUUID(), s);
 
-        BGNetwork.sendOpenEye(operator, new S2COpenEyeCutPacket(part.ordinal(), s.patientId, token, mode,
-                s.seg.clone(), LimbView.of(pd, part), PatientSnapshot.of(pd), force));
+        BGNetwork.send(operator, new Packets.OpenEyeCut(part.ordinal(), s.patientId, token, mode,
+                s.seg.clone(), Packets.LimbView.of(pd, part), PatientSnapshot.of(pd), force));
         return true;
     }
 
@@ -154,14 +173,14 @@ public final class EyeCutSessions {
                 && HandFunctionService.canPerformTwoHanded(operator);
     }
 
-    private static boolean valid(ServerPlayer operator, ServerPlayer patient, DoomedData pd, EyeCutSession s) {
+    private static boolean valid(ServerPlayer operator, ServerPlayer patient, DoomedData pd, Session s) {
         if (operator == null || !operator.isAlive() || patient == null || pd == null || !pd.isActive()) return false;
         if (!eligible(operator, pd, s.part, s.mode)) return false;
         return s.self || (operator.distanceToSqr(patient) <= COOP_RANGE_SQ && operator.hasLineOfSight(patient));
     }
 
     public static void work(ServerPlayer operator, long token, int partOrdinal, int index, float delta) {
-        EyeCutSession s = BY_OPERATOR.get(operator.getUUID());
+        Session s = BY_OPERATOR.get(operator.getUUID());
         if (s == null || s.token != token || partOrdinal != s.part.ordinal()) return;
         if (!Float.isFinite(delta) || delta <= 0f) return;
 
@@ -169,9 +188,7 @@ public final class EyeCutSessions {
         DoomedData pd = patient == null ? null : CutBridge.data(patient);
         if (!valid(operator, patient, pd, s)) {
             BY_OPERATOR.remove(operator.getUUID());
-            BGNetwork.sendEyeState(operator, new S2CEyeCutStatePacket(token, s.part.ordinal(),
-                    Math.min(s.stage(), EyeCutModel.STAGES - 1), s.seg.clone(), false, false,
-                    pd == null ? null : LimbView.of(pd, s.part)));
+            sendState(operator, s, pd, false, false);
             return;
         }
 
@@ -208,19 +225,22 @@ public final class EyeCutSessions {
             DoomedDataUtil.sync(patient);
         }
 
-        BGNetwork.sendEyeState(operator, new S2CEyeCutStatePacket(token, s.part.ordinal(),
-                Math.min(s.stage(), EyeCutModel.STAGES - 1), s.seg.clone(), !done || completed, completed,
-                LimbView.of(pd, s.part)));
+        sendState(operator, s, pd, !done || completed, completed);
     }
 
-    private static void syncFromMuscle(DoomedData pd, EyeCutSession s) {
+    private static void sendState(ServerPlayer operator, Session s, DoomedData pd, boolean valid, boolean done) {
+        BGNetwork.send(operator, new Packets.EyeCutState(s.token, Math.min(s.stage(), EyeCutModel.STAGES - 1),
+                s.seg.clone(), valid, done, pd == null ? null : Packets.LimbView.of(pd, s.part)));
+    }
+
+    private static void syncFromMuscle(DoomedData pd, Session s) {
         float implied = Math.min(SYNC_CAP, EyeCutModel.impliedFromMuscle(pd.getLimb(s.part).getMuscleHealth()));
         if (Math.abs(EyeCutModel.total(s.seg, s.mode) - implied) > SYNC_TOLERANCE) {
             EyeCutModel.fromTotal(implied, s.mode, s.seg);
         }
     }
 
-    private static void applyEffects(DoomedData pd, EyeCutSession s, int stage, float gained) {
+    private static void applyEffects(DoomedData pd, Session s, int stage, float gained) {
         int count = EyeCutModel.countOf(s.mode, stage);
         LimbData eye = pd.getLimb(s.part);
         LimbData head = pd.getLimb(BodyPart.HEAD);
@@ -237,7 +257,6 @@ public final class EyeCutSessions {
         pd.setAdrenaline(Math.max(pd.getAdrenaline(), 35f));
 
         if (s.mode == EyeCutModel.MODE_CUT) {
-
             float total = EyeCutModel.total(s.seg, s.mode);
             eye.setMuscleHealth(Math.min(eye.getMuscleHealth(), EyeCutModel.muscleForTotal(total)));
             eye.setSkinHealth(Math.min(eye.getSkinHealth(), 100f - 85f * total));
@@ -253,13 +272,12 @@ public final class EyeCutSessions {
     }
 
     public static void stop(ServerPlayer operator, long token) {
-        EyeCutSession s = BY_OPERATOR.get(operator.getUUID());
+        Session s = BY_OPERATOR.get(operator.getUUID());
         if (s != null && s.token == token) BY_OPERATOR.remove(operator.getUUID());
-
     }
 
     public static void tick(ServerPlayer player) {
-        EyeCutSession s = BY_OPERATOR.get(player.getUUID());
+        Session s = BY_OPERATOR.get(player.getUUID());
         if (s == null) return;
         long now = player.serverLevel().getGameTime();
         if (now - s.lastInputTick > BGConfig.idleTimeoutTicks()) BY_OPERATOR.remove(player.getUUID());

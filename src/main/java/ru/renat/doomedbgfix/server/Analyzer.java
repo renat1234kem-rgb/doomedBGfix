@@ -50,7 +50,6 @@ public final class Analyzer {
     private static void calibrate(ServerPlayer sp, ItemStack analyzer, ChemistryEquipmentState machine, BlockPos pos) {
         AnalyzerItem.setCalibration(analyzer, machine.calibration(), machine.calibrationDrift());
         sp.level().playSound(null, pos, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 0.4f, 1.6f);
-        say(sp, "message.doomedbgfix.analyzer.calibrated", machine.calibration());
     }
 
     private static void analyze(ServerPlayer sp, ItemStack analyzer, FluidBarrelBlockEntity barrel, BlockPos pos) {

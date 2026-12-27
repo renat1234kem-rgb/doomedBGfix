@@ -73,11 +73,10 @@ public final class LighterSterilize {
         if (result == 1) {
             lighter.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(lighterHand));
             player.level().playSound(null, player.blockPosition(), SoundEvents.FLINTANDSTEEL_USE, SoundSource.PLAYERS, 0.8f, 1.4f);
-            player.displayClientMessage(Component.translatable("message.doomedbgfix.lighter_sterilized"), true);
-        } else if (result == -1) {
-            player.displayClientMessage(Component.translatable("message.doomedbgfix.lighter_blood_infected"), true);
         } else {
-            player.displayClientMessage(Component.translatable("message.doomedbgfix.lighter_clean"), true);
+            // success is heard; text is only for "there is nothing fire can do"
+            player.displayClientMessage(Component.translatable(result == -1
+                    ? "message.doomedbgfix.lighter_blood_infected" : "message.doomedbgfix.lighter_clean"), true);
         }
         player.getCooldowns().addCooldown(lighter.getItem(), 30);
         event.setCancellationResult(InteractionResult.SUCCESS);

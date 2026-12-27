@@ -3,10 +3,7 @@ package ru.renat.doomedbgfix.server;
 import net.mattlives.doomedmatu.capability.DoomedData;
 import net.mattlives.doomedmatu.config.DoomedConfig;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-
-import java.util.Locale;
 
 /**
  * Ethylredoxrazine. Every millilitre clears 4 units of blood alcohol (20 per 5 mL) at once, and the millilitres
@@ -40,8 +37,11 @@ public final class EthylRedox {
         t.putFloat(POOL, pool);
         t.putFloat(LAST, eff);
         d.setBloodAlcohol(eff);
-        sp.displayClientMessage(Component.translatable("message.doomedbgfix.redox.done",
-            String.format(Locale.ROOT, "%.0f", cleared)), true);
+    }
+
+    /** True while the drug is hiding drunkenness. */
+    public static boolean masking(ServerPlayer sp) {
+        return sp.getPersistentData().getFloat(POOL) > 0.0f;
     }
 
     public static void tick(ServerPlayer sp, DoomedData d) {

@@ -1,18 +1,30 @@
 package ru.renat.doomedbgfix.net;
 
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 import ru.renat.doomedbgfix.DoomedBGFix;
+import ru.renat.doomedbgfix.bag.BarrelFill;
+import ru.renat.doomedbgfix.medicine.BagTake;
+import ru.renat.doomedbgfix.server.CutSessions;
+import ru.renat.doomedbgfix.server.EyeCutSessions;
+import ru.renat.doomedbgfix.server.PatientRefresh;
+import ru.renat.doomedbgfix.server.Sprayer;
 
 import java.util.Optional;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import java.util.function.Function;
 
 public final class BGNetwork {
 
-    private static final String PROTOCOL = "9";
+    private static final String PROTOCOL = "10";
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(DoomedBGFix.MODID, "cut"))
             .networkProtocolVersion(() -> PROTOCOL)
@@ -20,68 +32,71 @@ public final class BGNetwork {
             .serverAcceptedVersions(PROTOCOL::equals)
             .simpleChannel();
 
+    private static int nextId;
+
     private BGNetwork() {}
 
     public static void register() {
-        int id = 0;
-        CHANNEL.registerMessage(id++, C2SCutWorkPacket.class, C2SCutWorkPacket::encode, C2SCutWorkPacket::decode,
-                C2SCutWorkPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
-        CHANNEL.registerMessage(id++, C2SCutStopPacket.class, C2SCutStopPacket::encode, C2SCutStopPacket::decode,
-                C2SCutStopPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
-        CHANNEL.registerMessage(id++, S2COpenCutPacket.class, S2COpenCutPacket::encode, S2COpenCutPacket::decode,
-                S2COpenCutPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-        CHANNEL.registerMessage(id++, S2CCutStatePacket.class, S2CCutStatePacket::encode, S2CCutStatePacket::decode,
-                S2CCutStatePacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-        CHANNEL.registerMessage(id++, C2SEyeCutWorkPacket.class, C2SEyeCutWorkPacket::encode, C2SEyeCutWorkPacket::decode,
-                C2SEyeCutWorkPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
-        CHANNEL.registerMessage(id++, S2COpenEyeCutPacket.class, S2COpenEyeCutPacket::encode, S2COpenEyeCutPacket::decode,
-                S2COpenEyeCutPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-        CHANNEL.registerMessage(id++, S2CEyeCutStatePacket.class, S2CEyeCutStatePacket::encode, S2CEyeCutStatePacket::decode,
-                S2CEyeCutStatePacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-        CHANNEL.registerMessage(id++, C2SPatientRefreshPacket.class, C2SPatientRefreshPacket::encode, C2SPatientRefreshPacket::decode,
-                C2SPatientRefreshPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
-        CHANNEL.registerMessage(id++, S2CPatientStatePacket.class, S2CPatientStatePacket::encode, S2CPatientStatePacket::decode,
-                S2CPatientStatePacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-        CHANNEL.registerMessage(id++, C2STakeFromBagPacket.class, C2STakeFromBagPacket::encode, C2STakeFromBagPacket::decode,
-                C2STakeFromBagPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
-        CHANNEL.registerMessage(id++, C2SBarrelQueryPacket.class, C2SBarrelQueryPacket::encode, C2SBarrelQueryPacket::decode,
-                C2SBarrelQueryPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
-        CHANNEL.registerMessage(id++, S2CBarrelInfoPacket.class, S2CBarrelInfoPacket::encode, S2CBarrelInfoPacket::decode,
-                S2CBarrelInfoPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-        CHANNEL.registerMessage(id++, S2CNapPosePacket.class, S2CNapPosePacket::encode, S2CNapPosePacket::decode,
-                S2CNapPosePacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-        CHANNEL.registerMessage(id++, C2SSprayPacket.class, C2SSprayPacket::encode, C2SSprayPacket::decode,
-                C2SSprayPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        toServerType(Packets.CutWork.class, Packets.CutWork::encode, Packets.CutWork::decode,
+                (p, sp) -> CutSessions.work(sp, p.token(), p.part(), p.work(), p.reversals(), p.contact()));
+        toServerType(Packets.CutStop.class, Packets.CutStop::encode, Packets.CutStop::decode, (p, sp) -> {
+            CutSessions.stop(sp, p.token());
+            EyeCutSessions.stop(sp, p.token());
+        });
+        toServerType(Packets.EyeWork.class, Packets.EyeWork::encode, Packets.EyeWork::decode,
+                (p, sp) -> EyeCutSessions.work(sp, p.token(), p.part(), p.index(), p.delta()));
+        toServerType(Packets.RefreshPatient.class, Packets.RefreshPatient::encode, Packets.RefreshPatient::decode,
+                (p, sp) -> PatientRefresh.request(sp, p.patientId()));
+        toServerType(Packets.TakeFromBag.class, Packets.TakeFromBag::encode, Packets.TakeFromBag::decode,
+                (p, sp) -> BagTake.take(sp, p.bagSlot(), p.nestedSlot()));
+        toServerType(Packets.BarrelQuery.class, Packets.BarrelQuery::encode, Packets.BarrelQuery::decode,
+                (p, sp) -> BarrelFill.report(sp, p.pos()));
+        toServerType(Packets.Spray.class, Packets.Spray::encode, Packets.Spray::decode, (p, sp) -> {
+            if (sp.isAlive()) Sprayer.spray(sp, sp, p.part());
+        });
+
+        toClientType(Packets.OpenCut.class, Packets.OpenCut::encode, Packets.OpenCut::decode, p ->
+                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ru.renat.doomedbgfix.client.SurgeryClient.open(p)));
+        toClientType(Packets.CutState.class, Packets.CutState::encode, Packets.CutState::decode, p ->
+                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ru.renat.doomedbgfix.client.SurgeryClient.accept(p)));
+        toClientType(Packets.OpenEyeCut.class, Packets.OpenEyeCut::encode, Packets.OpenEyeCut::decode, p ->
+                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ru.renat.doomedbgfix.client.SurgeryClient.open(p)));
+        toClientType(Packets.EyeCutState.class, Packets.EyeCutState::encode, Packets.EyeCutState::decode, p ->
+                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ru.renat.doomedbgfix.client.SurgeryClient.accept(p)));
+        toClientType(Packets.PatientState.class, Packets.PatientState::encode, Packets.PatientState::decode, p ->
+                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ru.renat.doomedbgfix.client.PatientLive.accept(p)));
+        toClientType(Packets.BarrelInfo.class, Packets.BarrelInfo::encode, Packets.BarrelInfo::decode, p ->
+                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ru.renat.doomedbgfix.client.BarrelPeek.accept(p)));
+        toClientType(Packets.NapPose.class, Packets.NapPose::encode, Packets.NapPose::decode, p ->
+                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ru.renat.doomedbgfix.client.NapClient.accept(p)));
+        toClientType(Packets.Status.class, Packets.Status::encode, Packets.Status::decode, p ->
+                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ru.renat.doomedbgfix.client.StatusIcons.accept(p)));
     }
 
-    public static void sendOpen(ServerPlayer player, S2COpenCutPacket packet) {
+    private static <T> void toServerType(Class<T> type, BiConsumer<T, FriendlyByteBuf> encoder,
+                                         Function<FriendlyByteBuf, T> decoder, BiConsumer<T, ServerPlayer> handler) {
+        CHANNEL.registerMessage(nextId++, type, encoder, decoder, (packet, ctx) -> {
+            ctx.get().enqueueWork(() -> {
+                ServerPlayer sender = ctx.get().getSender();
+                if (sender != null) handler.accept(packet, sender);
+            });
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+    }
+
+    private static <T> void toClientType(Class<T> type, BiConsumer<T, FriendlyByteBuf> encoder,
+                                         Function<FriendlyByteBuf, T> decoder, Consumer<T> handler) {
+        CHANNEL.registerMessage(nextId++, type, encoder, decoder, (packet, ctx) -> {
+            ctx.get().enqueueWork(() -> handler.accept(packet));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+    }
+
+    public static void send(ServerPlayer player, Object packet) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
     }
 
-    public static void sendState(ServerPlayer player, S2CCutStatePacket packet) {
-        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+    public static void toServer(Object packet) {
+        CHANNEL.sendToServer(packet);
     }
-
-    public static void sendOpenEye(ServerPlayer player, S2COpenEyeCutPacket packet) {
-        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
-    }
-
-    public static void sendEyeState(ServerPlayer player, S2CEyeCutStatePacket packet) {
-        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
-    }
-
-    public static void sendPatientState(ServerPlayer player, S2CPatientStatePacket packet) {
-        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
-    }
-
-    public static void sendSpray(net.mattlives.doomedmatu.body.BodyPart part) { CHANNEL.sendToServer(new C2SSprayPacket(part)); }
-
-    public static void sendTakeFromBag(int bagSlot, int nestedSlot) { CHANNEL.sendToServer(new C2STakeFromBagPacket(bagSlot, nestedSlot)); }
-
-    public static void sendPatientRefresh(int patientId) { CHANNEL.sendToServer(new C2SPatientRefreshPacket(patientId)); }
-
-    public static void sendEyeWork(C2SEyeCutWorkPacket packet) { CHANNEL.sendToServer(packet); }
-
-    public static void sendWork(C2SCutWorkPacket packet) { CHANNEL.sendToServer(packet); }
-    public static void sendStop(C2SCutStopPacket packet) { CHANNEL.sendToServer(packet); }
 }

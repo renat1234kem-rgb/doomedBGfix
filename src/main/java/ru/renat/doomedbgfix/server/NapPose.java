@@ -5,7 +5,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Pose;
 import net.minecraftforge.network.PacketDistributor;
 import ru.renat.doomedbgfix.net.BGNetwork;
-import ru.renat.doomedbgfix.net.S2CNapPosePacket;
+import ru.renat.doomedbgfix.net.Packets;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -31,7 +31,7 @@ public final class NapPose {
 
     private static void send(ServerPlayer sp, boolean napping) {
         BGNetwork.CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> sp),
-                new S2CNapPosePacket(sp.getId(), napping));
+                new Packets.NapPose(sp.getId(), napping));
     }
 
     public static void forget(UUID id) { LYING.remove(id); }

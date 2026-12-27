@@ -3,7 +3,6 @@ package ru.renat.doomedbgfix.config;
 import net.minecraftforge.common.ForgeConfigSpec;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 public final class BGConfig {
     public static final ForgeConfigSpec SPEC;
@@ -40,7 +39,6 @@ public final class BGConfig {
     private static final ForgeConfigSpec.DoubleValue BANDAGE_QUALITY_DEFAULT;
     private static final ForgeConfigSpec.DoubleValue DRESSED_RESIDUAL;
     private static final ForgeConfigSpec.BooleanValue BANDAGE_SOAK;
-    private static final ForgeConfigSpec.BooleanValue BANDAGE_DEBUG;
     private static final ForgeConfigSpec.DoubleValue DEFIB_RESTART;
     private static final ForgeConfigSpec.DoubleValue DEFIB_PITY;
     private static final ForgeConfigSpec.DoubleValue DEFIB_TOLERANCE;
@@ -130,8 +128,6 @@ public final class BGConfig {
         BANDAGE_SOAK = b.comment("A limb that bleeds under a dressing above 0.5 (or starts bleeding again) loosens it to 0.5.",
                         "The wound can then be wrapped again right away.")
                 .define("bandageSoak", true);
-        BANDAGE_DEBUG = b.comment("Print every bandage step (target, wound progress, bleeding) to the healer's chat.")
-                .define("bandageDebug", false);
         BANDAGE_PROFILES = b.comment("Quality per dressing (registry path). Multiplies stop power AND capacity.")
                 .defineList("bandageProfiles", List.of(
                         "alginate=1.6",
@@ -275,9 +271,6 @@ public final class BGConfig {
     public static float bandageFullWrapBonusUnits() { return (float) (double) BANDAGE_FULL_BONUS.get(); }
     public static float bandageQualityDefault()     { return (float) (double) BANDAGE_QUALITY_DEFAULT.get(); }
     public static float dressedResidualBleedUnits() { return (float) (double) DRESSED_RESIDUAL.get(); }
-    public static boolean bandageDebug()            { return BANDAGE_DEBUG.get(); }
     public static boolean bandageSoak()             { return BANDAGE_SOAK.get(); }
-    public static List<String> bandageProfiles() {
-        return BANDAGE_PROFILES.get().stream().map(Object::toString).collect(Collectors.toList());
-    }
+    public static List<? extends String> bandageProfiles() { return BANDAGE_PROFILES.get(); }
 }

@@ -7,7 +7,7 @@ import net.mattlives.doomedmatu.capability.DoomedData;
 import net.mattlives.doomedmatu.capability.DoomedDataUtil;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import ru.renat.doomedbgfix.registry.EyeItems;
+import ru.renat.doomedbgfix.registry.BGItems;
 
 public final class EyeAmputationHandler {
 
@@ -41,7 +41,7 @@ public final class EyeAmputationHandler {
         data.setAdrenaline(Math.max(data.getAdrenaline(), MIN_ADRENALINE));
 
         if (hadImplant) {
-            ItemStack implant = new ItemStack(EyeItems.EYE_IMPLANT.get());
+            ItemStack implant = new ItemStack(BGItems.EYE_IMPLANT.get());
             ServerPlayer to = recipient != null ? recipient : patient;
             if (!to.getInventory().add(implant)) to.drop(implant, false);
         }

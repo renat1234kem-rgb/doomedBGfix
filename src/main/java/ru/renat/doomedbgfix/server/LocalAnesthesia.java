@@ -8,8 +8,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import ru.renat.doomedbgfix.config.BGConfig;
 
-import java.util.Locale;
-
 /**
  * The sedative is a local anaesthetic. Every limb keeps its own amount (stored in the player's persistent data),
  * a numb limb receives no pain, the amounts wash out over time, and too much in total puts the patient to sleep.
@@ -22,7 +20,8 @@ public final class LocalAnesthesia {
 
     private LocalAnesthesia() {}
 
-    private static float[] load(ServerPlayer sp) {
+    /** Millilitres in every body part. */
+    public static float[] amounts(ServerPlayer sp) {
         float[] a = new float[BodyPart.VALUES.length];
         CompoundTag t = sp.getPersistentData().getCompound(KEY);
         for (int i = 0; i < a.length; i++) a[i] = t.getFloat(Integer.toString(i));
@@ -49,13 +48,11 @@ public final class LocalAnesthesia {
     }
 
     public static void apply(ServerPlayer sp, DoomedData data, BodyPart part, float ml) {
-        float[] a = load(sp);
+        float[] a = amounts(sp);
         int i = part.ordinal();
         a[i] = Math.min(MAX_PER_LIMB, a[i] + ml);
         save(sp, a);
         refresh(sp, data, a);
-        sp.displayClientMessage(Component.translatable("message.doomedbgfix.sedative.numb", part.displayName(),
-            String.format(Locale.ROOT, "%.1f", a[i]), String.format(Locale.ROOT, "%.1f", total(a))), true);
         overdose(sp, data, total(a));
     }
 
@@ -66,7 +63,7 @@ public final class LocalAnesthesia {
             if (persistent.contains(OVER)) overdose(sp, data, 0.0f);
             return;
         }
-        float[] a = load(sp);
+        float[] a = amounts(sp);
         float decay = BGConfig.sedativeDecayPerMinute() / 60.0f;
         for (int i = 0; i < a.length; i++) a[i] = Math.max(0.0f, a[i] - decay);
         save(sp, a);
@@ -100,7 +97,6 @@ public final class LocalAnesthesia {
         } else if (over) {
             persistent.remove(OVER);
             data.setSedation(0.0f);
-            sp.displayClientMessage(Component.translatable("message.doomedbgfix.sedative.waking"), true);
         }
     }
 }

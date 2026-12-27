@@ -72,11 +72,4 @@ public final class CutWounds {
             limb.setStitched(false);
         }
     }
-
-    public static void forget(DoomedData data, BodyPart part, LimbCut cut) {
-        if (cut.woundId() != 0L) {
-            WoundLedgerService.removeWoundById(data, part, cut.woundId());
-            cut.setWoundId(0L);
-        }
-    }
 }

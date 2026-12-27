@@ -22,7 +22,7 @@ import javax.annotation.Nullable;
 import java.util.Optional;
 
 public final class CutCapability {
-    public static Capability<CutProgress> CAP = null;
+    public static final Capability<CutProgress> CAP = CapabilityManager.get(new CapabilityToken<CutProgress>() {});
     private static final ResourceLocation KEY = new ResourceLocation(DoomedBGFix.MODID, "cut_progress");
 
     private CutCapability() {}
@@ -35,7 +35,6 @@ public final class CutCapability {
 
     private static void onRegister(RegisterCapabilitiesEvent event) {
         event.register(CutProgress.class);
-        CAP = CapabilityManager.get(new CapabilityToken<CutProgress>() {});
     }
 
     private static void onAttach(AttachCapabilitiesEvent<Entity> event) {
@@ -44,14 +43,21 @@ public final class CutCapability {
         }
     }
 
+    /** A new body after death starts clean; coming back from the End must keep the cuts and the running effects. */
     private static void onClone(PlayerEvent.Clone event) {
-        Optional<CutProgress> old = get(event.getOriginal());
-        Optional<CutProgress> now = get(event.getEntity());
-        if (old.isPresent() && now.isPresent()) now.get().copyFrom(old.get());
+        if (event.isWasDeath()) return;
+        Player original = event.getOriginal();
+        original.reviveCaps();
+        get(original).ifPresent(old -> get(event.getEntity()).ifPresent(now -> now.copyFrom(old)));
+        original.invalidateCaps();
+        CompoundTag from = original.getPersistentData();
+        for (String key : from.getAllKeys()) {
+            if (key.startsWith("bgfix_")) event.getEntity().getPersistentData().put(key, from.get(key).copy());
+        }
     }
 
     public static Optional<CutProgress> get(Player player) {
-        if (player == null || CAP == null) return Optional.empty();
+        if (player == null) return Optional.empty();
         return player.getCapability(CAP).resolve();
     }
 

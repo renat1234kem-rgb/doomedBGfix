@@ -8,7 +8,6 @@ import net.mattlives.doomedmatu.body.WoundLedgerService;
 import net.mattlives.doomedmatu.body.WoundRecord;
 import net.mattlives.doomedmatu.capability.DoomedData;
 import net.mattlives.doomedmatu.capability.DoomedDataUtil;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -16,7 +15,6 @@ import ru.renat.doomedbgfix.config.BGConfig;
 import ru.renat.doomedbgfix.server.CutBridge;
 
 import java.util.HashMap;
-import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
@@ -69,7 +67,7 @@ public final class BandageRework {
         WoundRecord wound = data == null ? null : WoundLedgerService.findExact(data, part, snap.woundId());
         if (wound == null) return;
 
-        float quality = BandageProfiles.quality(itemPath(healer.getMainHandItem()));
+        float quality = quality(healer.getMainHandItem());
         float budget = BGConfig.bandageCapacityBase() * quality;
         Wrap wrap = WRAPS.get(snap.healer());
         if (wrap == null || wrap.woundId != snap.woundId() || target < wrap.last - 0.001f) {
@@ -101,11 +99,6 @@ public final class BandageRework {
             wound.setBleeding(0f);
             changed = true;
         }
-        if (BGConfig.bandageDebug()) {
-            healer.sendSystemMessage(Component.literal(String.format(Locale.ROOT,
-                    "[bandage] %s target=%.2f wound=%.2f bleed=%.1f (before %.1f, allowed %.1f)",
-                    result, target, wound.dressingProgress(), wound.bleeding(), snap.bleeding(), allowed)));
-        }
         if (changed) {
             WoundLedgerService.applyProjection(data.getLimb(part));
         }
@@ -116,7 +109,7 @@ public final class BandageRework {
     public static void tick(ServerPlayer player, DoomedData data) {
         if (data == null || !data.isActive() || player.tickCount % 10 != 0) return;
         boolean sync = false;
-        for (BodyPart part : BodyPart.values()) {
+        for (BodyPart part : BodyPart.VALUES) {
             sync |= settle(player, data, part);
         }
         if (sync) DoomedDataUtil.sync(player);
@@ -165,7 +158,6 @@ public final class BandageRework {
         // The next wrap has to go onto the wound that is actually bleeding.
         if (bleeding && worst != null && worst.bleeding() > 0f) limb.setSelectedWoundId(worst.id());
         if (changed) WoundLedgerService.applyProjection(limb);
-        if (rollback) patient.displayClientMessage(Component.translatable("doomedbgfix.bandage.soaked"), true);
         return changed || rollback;
     }
 
@@ -192,9 +184,20 @@ public final class BandageRework {
         pending = null;
     }
 
-    private static String itemPath(ItemStack stack) {
-        if (stack == null || stack.isEmpty()) return "";
-        var id = ForgeRegistries.ITEMS.getKey(stack.getItem());
-        return id == null ? "" : id.getPath();
+    /** How much bleeding one bandage of this kind can hold, from the "path=factor" list in the config. */
+    private static float quality(ItemStack stack) {
+        var id = stack.isEmpty() ? null : ForgeRegistries.ITEMS.getKey(stack.getItem());
+        if (id != null) {
+            for (String entry : BGConfig.bandageProfiles()) {
+                int i = entry.indexOf('=');
+                if (i <= 0 || !entry.substring(0, i).trim().equalsIgnoreCase(id.getPath())) continue;
+                try {
+                    return Float.parseFloat(entry.substring(i + 1).trim());
+                } catch (NumberFormatException ignored) {
+                    break;
+                }
+            }
+        }
+        return BGConfig.bandageQualityDefault();
     }
 }

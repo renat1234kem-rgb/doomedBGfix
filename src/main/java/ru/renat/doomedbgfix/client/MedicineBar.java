@@ -14,6 +14,7 @@ import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import ru.renat.doomedbgfix.config.BGConfig;
 import ru.renat.doomedbgfix.medicine.MedicineFilter;
 import ru.renat.doomedbgfix.net.BGNetwork;
+import ru.renat.doomedbgfix.net.Packets;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -143,7 +144,7 @@ public final class MedicineBar {
                 player.displayClientMessage(Component.translatable("doomedbgfix.medbar.bag_in_hand"), true);
                 return;
             }
-            BGNetwork.sendTakeFromBag(src.bagSlot(), src.nestedSlot());
+            BGNetwork.toServer(new Packets.TakeFromBag(src.bagSlot(), src.nestedSlot()));
             return;
         }
         int slot = src.invSlot();

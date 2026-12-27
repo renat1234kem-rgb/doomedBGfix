@@ -19,6 +19,7 @@ import net.mattlives.doomedmatu.registry.DoomedItems;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -48,6 +49,10 @@ public final class Sprayer {
         if (data == null || !data.isActive()) return;
         LimbData limb = data.getLimb(part);
         if (limb.isDismembered()) return;
+        if (ChemFluids.isSynthflesh(inside.getFluid()) && limb.getSkinHealth() >= 100.0f && limb.getMuscleHealth() >= 100.0f) {
+            say(healer, "message.doomedbgfix.sprayer.nothing");
+            return;
+        }
         int ml = Math.min(SprayerItem.DOSE, inside.getAmount());
         if (healer != patient && !ConsentGate.clears(healer, patient, TreatmentKind.APPLY_LIMB_MED, part, ml)) return;
 
@@ -85,7 +90,6 @@ public final class Sprayer {
         healer.getCooldowns().addCooldown(stack.getItem(), COOLDOWN_TICKS);
         patient.level().playSound(null, patient.getX(), patient.getY() + 1.0, patient.getZ(),
                 SoundEvents.BOTTLE_EMPTY, SoundSource.PLAYERS, 0.5f, 1.9f);
-        say(healer, "message.doomedbgfix.sprayer.done", ml, left.isEmpty() ? 0 : left.getAmount());
         DoomedDataUtil.sync(patient);
         if (healer != patient) DoomedDataUtil.sync(healer);
     }
@@ -100,7 +104,6 @@ public final class Sprayer {
         float skinMissing = Math.max(0.0f, 100.0f - limb.getSkinHealth());
         float muscleMissing = Math.max(0.0f, 100.0f - limb.getMuscleHealth());
         float missing = skinMissing + muscleMissing;
-        if (missing <= 0.0f) return;
         float skin = Math.min(skinMissing, ml * 1.7f);
         float muscle = Math.min(muscleMissing, ml * 1.5f);
         limb.setSkinHealth(limb.getSkinHealth() + skin);
@@ -152,7 +155,7 @@ public final class Sprayer {
     public static void empty(ServerPlayer sp, ItemStack sprayer) {
         if (SprayerItem.contents(sprayer).isEmpty()) return;
         SprayerItem.setContents(sprayer, FluidStack.EMPTY);
-        say(sp, "message.doomedbgfix.sprayer.emptied");
+        playAt(sp, SoundEvents.BOTTLE_EMPTY, 0.9f);
     }
 
     public static boolean isTopicalSyringe(ItemStack stack) {
@@ -194,10 +197,14 @@ public final class Sprayer {
             source.setAmount(left);
             tube.getOrCreateTag().put("Fluid", source.writeToNBT(new CompoundTag()));
         }
-        say(sp, "message.doomedbgfix.sprayer.filled", moved);
+        playAt(sp, SoundEvents.BOTTLE_FILL, 1.4f);
     }
 
-    private static void say(ServerPlayer sp, String key, Object... args) {
-        sp.displayClientMessage(Component.translatable(key, args), true);
+    static void playAt(ServerPlayer sp, SoundEvent sound, float pitch) {
+        sp.level().playSound(null, sp.blockPosition(), sound, SoundSource.PLAYERS, 0.6f, pitch);
+    }
+
+    private static void say(ServerPlayer sp, String key) {
+        sp.displayClientMessage(Component.translatable(key), true);
     }
 }

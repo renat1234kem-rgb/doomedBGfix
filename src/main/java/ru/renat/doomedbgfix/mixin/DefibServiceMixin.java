@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import ru.renat.doomedbgfix.config.BGConfig;
 import ru.renat.doomedbgfix.server.CutBridge;
@@ -26,6 +27,12 @@ public abstract class DefibServiceMixin {
         if (!HealthyShock.applies(defib, data)) return;
         HealthyShock.deliver(healer, patient, data, defib, power);
         cir.setReturnValue(true);
+    }
+
+    /** The result of a shock shows on the monitor; the line of text only repeated it. */
+    @Inject(method = "message", at = @At("HEAD"), cancellable = true, remap = false)
+    private static void bg$noOutcomeText(CallbackInfo ci) {
+        ci.cancel();
     }
 
     @Inject(method = "applyDefibShock", at = @At("HEAD"), remap = false)

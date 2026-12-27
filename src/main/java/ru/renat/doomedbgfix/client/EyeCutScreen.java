@@ -1,10 +1,6 @@
 package ru.renat.doomedbgfix.client;
 
-import net.mattlives.doomedmatu.body.BodyPart;
-import net.mattlives.doomedmatu.body.PatientSnapshot;
 import net.mattlives.doomedmatu.client.ClientSfx;
-import net.mattlives.doomedmatu.client.screen.DoomedScreen;
-import net.mattlives.doomedmatu.client.screen.HealthPanelBackdrop;
 import net.mattlives.doomedmatu.client.screen.PainHand;
 import net.mattlives.doomedmatu.registry.DoomedSounds;
 import net.minecraft.client.gui.GuiGraphics;
@@ -14,16 +10,12 @@ import net.minecraft.util.Mth;
 import ru.renat.doomedbgfix.DoomedBGFix;
 import ru.renat.doomedbgfix.eye.EyeCutModel;
 import ru.renat.doomedbgfix.net.BGNetwork;
-import ru.renat.doomedbgfix.net.C2SCutStopPacket;
-import ru.renat.doomedbgfix.net.C2SEyeCutWorkPacket;
-import ru.renat.doomedbgfix.net.LimbView;
-import ru.renat.doomedbgfix.net.S2CEyeCutStatePacket;
-import ru.renat.doomedbgfix.net.S2COpenEyeCutPacket;
+import ru.renat.doomedbgfix.net.Packets;
 
+import java.util.Arrays;
 
-public final class EyeCutScreen extends DoomedScreen {
+public final class EyeCutScreen extends SurgeryScreen {
 
-    private static final float CX = 640f;
     private static final float CY = 320f;
     private static final float R = 150f;
     private static final float RING_BAND = 34f;
@@ -39,77 +31,54 @@ public final class EyeCutScreen extends DoomedScreen {
     private static final float MUSCLE_SWEEP_PX = 150f;
     private static final float NERVE_SWEEP_PX = 120f;
 
-    private static final long SEND_INTERVAL_MS = 100L;
-
     private static final ResourceLocation SCALPEL = new ResourceLocation(DoomedBGFix.MODID, "textures/gui/scalpel.png");
     private static final int SCALPEL_TEX_W = 300;
     private static final int SCALPEL_TEX_H = 60;
     private static final int SCALPEL_W = 170;
     private static final int SCALPEL_H = 34;
 
-    private final BodyPart part;
-    private final int patientId;
     private final int mode;
-    private final long token;
-    private LimbView view;
-    private final PatientSnapshot snapshot;
-    private final long snapshotAtMs;
-
+    private final boolean install;
+    private final String keys;
     private final float[] server = new float[EyeCutModel.SEGMENTS];
     private final float[] shown = new float[EyeCutModel.SEGMENTS];
     private final float[] pending = new float[EyeCutModel.SEGMENTS];
     private int stage;
-
-    private boolean holding;
-    private boolean stopped;
-    private boolean finished;
     private float lastX;
     private float lastY;
-    private long lastSendMs;
-    private long lastSoundMs;
 
-    public EyeCutScreen(S2COpenEyeCutPacket packet) {
-        super(Component.translatable(titleKey(EyeCutModel.normMode(packet.mode()))));
-        this.part = BodyPart.values()[Mth.clamp(packet.part(), 0, BodyPart.values().length - 1)];
-        this.patientId = packet.patientId();
+    public EyeCutScreen(Packets.OpenEyeCut packet) {
+        super(Component.translatable(keys(packet.mode()) + "title"), packet.part(), packet.patientId(),
+                packet.token(), packet.view(), packet.snapshot());
         this.mode = EyeCutModel.normMode(packet.mode());
-        this.token = packet.token();
-        this.view = packet.view();
-        this.snapshot = packet.snapshot();
-        this.snapshotAtMs = System.currentTimeMillis();
+        this.install = mode == EyeCutModel.MODE_INSTALL;
+        this.keys = keys(mode);
         System.arraycopy(packet.progress(), 0, server, 0, EyeCutModel.SEGMENTS);
         System.arraycopy(packet.progress(), 0, shown, 0, EyeCutModel.SEGMENTS);
         this.stage = Math.min(EyeCutModel.currentStage(server, mode), EyeCutModel.STAGES - 1);
     }
 
-    @Override protected int virtualW() { return 1280; }
-    @Override protected int virtualH() { return 720; }
+    private static String keys(int mode) {
+        return EyeCutModel.normMode(mode) == EyeCutModel.MODE_INSTALL ? "doomedbgfix.eye.install." : "doomedbgfix.eye.cut.";
+    }
+
     @Override protected PainHand.HandPose handPose() {
-        return mode == EyeCutModel.MODE_INSTALL ? PainHand.HandPose.TWEEZERS : PainHand.HandPose.GRASP;
-    }
-
-    private static String titleKey(int mode) {
-        return mode == EyeCutModel.MODE_INSTALL ? "doomedbgfix.eye.install.title" : "doomedbgfix.eye.cut.title";
-    }
-
-    private String keyPrefix() {
-        return mode == EyeCutModel.MODE_INSTALL ? "doomedbgfix.eye.install." : "doomedbgfix.eye.cut.";
+        return install ? PainHand.HandPose.TWEEZERS : PainHand.HandPose.GRASP;
     }
 
     private float intact(float progress) {
-        return mode == EyeCutModel.MODE_INSTALL ? progress : 1f - progress;
+        return install ? progress : 1f - progress;
     }
 
     @Override
     protected float[] handDrawPos(float vmx, float vmy) {
-        if (!holding || mode == EyeCutModel.MODE_INSTALL) return null;
-
+        if (!holding || install) return null;
         return new float[]{vmx + SCALPEL_W - 30f, vmy + 8f};
     }
 
     @Override
     protected boolean doMouseClicked(double hx, double hy, int button) {
-        if (button != 0 || stopped || finished) return false;
+        if (button != 0 || stopped || done) return false;
         holding = true;
         lastX = (float) hx;
         lastY = (float) hy;
@@ -117,22 +86,8 @@ public final class EyeCutScreen extends DoomedScreen {
     }
 
     @Override
-    protected boolean doMouseDragged(double hx, double hy, int button, double dx, double dy) {
-        if (button != 0 || !holding) return false;
-        sample((float) hx, (float) hy);
-        return true;
-    }
-
-    @Override
-    protected boolean doMouseReleased(double hx, double hy, int button) {
-        if (button != 0) return false;
-        holding = false;
-        flush();
-        return true;
-    }
-
-    private void sample(float hx, float hy) {
-        if (!holding || stopped || finished) return;
+    protected void sample(float hx, float hy) {
+        if (!holding || stopped || done) return;
         float prevX = lastX;
         float prevY = lastY;
         lastX = hx;
@@ -174,15 +129,15 @@ public final class EyeCutScreen extends DoomedScreen {
         shown[index] = Math.min(1f, shown[index] + work * 0.85f);
     }
 
-    private void flush() {
-        long now = System.currentTimeMillis();
+    @Override
+    protected void flush() {
         for (int i = 0; i < EyeCutModel.SEGMENTS; i++) {
-            if (pending[i] > 0.002f && !stopped && !finished) {
-                BGNetwork.sendEyeWork(new C2SEyeCutWorkPacket(token, part.ordinal(), i, pending[i]));
+            if (pending[i] > 0.002f && !stopped && !done) {
+                BGNetwork.toServer(new Packets.EyeWork(token, part.ordinal(), i, pending[i]));
             }
             pending[i] = 0f;
         }
-        lastSendMs = now;
+        lastSendMs = System.currentTimeMillis();
     }
 
     private static int rimIndex(float angleRad) {
@@ -205,7 +160,7 @@ public final class EyeCutScreen extends DoomedScreen {
         return (float) (-dx * Math.sin(a) + dy * Math.cos(a));
     }
 
-    public void accept(S2CEyeCutStatePacket state) {
+    void accept(Packets.EyeCutState state) {
         if (state.token() != token) return;
 
         float before = EyeCutModel.total(server, mode);
@@ -213,16 +168,16 @@ public final class EyeCutScreen extends DoomedScreen {
         if (state.view() != null) view = state.view();
 
         if (state.done()) {
-            finished = true;
+            done = true;
             holding = false;
-            java.util.Arrays.fill(shown, 1f);
+            Arrays.fill(shown, 1f);
             flashSuccess();
-            if (mode == EyeCutModel.MODE_INSTALL) {
+            if (install) {
                 ClientSfx.play(DoomedSounds.BEEP1.get(), 0.6f, 1.3f);
             } else {
                 ClientSfx.play(DoomedSounds.GORE.get(), 0.9f, 0.5f);
             }
-            closeNow();
+            closeFinished();
             return;
         }
         stage = Mth.clamp(state.stage(), 0, EyeCutModel.STAGES - 1);
@@ -234,32 +189,15 @@ public final class EyeCutScreen extends DoomedScreen {
 
         float after = EyeCutModel.total(server, mode);
         long now = System.currentTimeMillis();
-        if (after > before + 1.0E-4f && now - lastSoundMs >= (mode == EyeCutModel.MODE_INSTALL ? 450L : 1100L)) {
+        if (after > before + 1.0E-4f && now - lastSoundMs >= (install ? 450L : 1100L)) {
             lastSoundMs = now;
-            if (mode == EyeCutModel.MODE_INSTALL) {
+            if (install) {
                 ClientSfx.play(DoomedSounds.BEEP1.get(), 0.25f, 0.8f + after * 0.5f);
             } else {
                 ClientSfx.play(DoomedSounds.CUTEYE.get(), 0.5f, 0.4f);
-
                 if (patientId == -1) winceFlash(Math.min(0.55f, 0.15f + after * 0.4f));
             }
         }
-    }
-
-    private void closeNow() {
-        EyeCutClient.clear(this);
-        if (this.minecraft != null) {
-            this.minecraft.setScreen(null);
-        } else {
-            super.onClose();
-        }
-    }
-
-    @Override
-    public void onClose() {
-        if (!finished && token != 0L) BGNetwork.sendStop(new C2SCutStopPacket(token));
-        EyeCutClient.clear(this);
-        super.onClose();
     }
 
     @Override
@@ -270,22 +208,26 @@ public final class EyeCutScreen extends DoomedScreen {
             if (Math.abs(server[i] - shown[i]) < 0.002f) shown[i] = server[i];
         }
 
-        if (patientId == -1 || snapshot == null) {
-            HealthPanelBackdrop.render(gg, this.font);
-        } else {
-            HealthPanelBackdrop.render(gg, this.font, snapshot, patientId, snapshotAtMs);
-        }
-
-        gg.drawCenteredString(this.font, Component.translatable(titleKey(mode)).getString()
-                + " - " + part.displayName(), (int) CX, 72, 0xFFFFFF);
-
+        backdrop(gg, 72);
         drawNerve(gg);
         drawMuscles(gg);
-        if (mode == EyeCutModel.MODE_INSTALL) drawImplant(gg); else drawEyeball(gg);
+        if (install) drawImplant(gg); else drawEyeball(gg);
         drawRim(gg);
-        drawBlood(gg, hx, hy);
+
+        float total = EyeCutModel.total(shown, mode);
+        float bleed = view.bleed();
+        if (total >= 0.02f && bleed >= 0.2f) {
+            drawDrops(gg, Math.min(16, 1 + (int) (bleed / 6f)), 0.8f * R, (int) (CY + R * 0.4f), 60, 4);
+            int pool = Math.min(110, (int) (bleed * 1.4f));
+            gg.fill((int) CX - pool, (int) (CY + R + 150), (int) CX + pool, (int) (CY + R + 155), 0xC06E0B0E);
+        }
         drawScalpel(gg, hx, hy);
-        drawHud(gg);
+
+        int y = (int) (CY + R + 126);
+        gg.drawCenteredString(this.font, Component.translatable(keys + "stage." + stage).getString()
+                + "   " + Math.round(total * 100f) + "%", (int) CX, y, 0xFFE8E0D0);
+        gg.drawCenteredString(this.font, vitals(), (int) CX, y + 14, 0xFFE08080);
+        drawHints(gg, keys + "hint." + stage);
     }
 
     private void drawNerve(GuiGraphics gg) {
@@ -360,7 +302,6 @@ public final class EyeCutScreen extends DoomedScreen {
     private void drawRim(GuiGraphics gg) {
         float segRad = (float) (Math.PI * 2.0 / EyeCutModel.RIM);
         boolean active = stageIsGroup(EyeCutModel.GROUP_RIM);
-        boolean install = mode == EyeCutModel.MODE_INSTALL;
         int step = 0;
         for (float deg = 0f; deg < 360f; deg += 1.2f, step++) {
             float t = (float) Math.toRadians(deg);
@@ -383,45 +324,10 @@ public final class EyeCutScreen extends DoomedScreen {
         }
     }
 
-    private void drawBlood(GuiGraphics gg, float hx, float hy) {
-        float bleed = view == null ? 0f : view.bleed();
-        float total = EyeCutModel.total(shown, mode);
-        if (total < 0.02f || bleed < 0.2f) return;
-        int drops = Math.min(16, 1 + (int) (bleed / 6f));
-        long t = System.currentTimeMillis() / 90L;
-        for (int i = 0; i < drops; i++) {
-            int dx = (int) (Math.sin(i * 12.9898 + t * 0.05) * 0.8 * R);
-            int dy = (int) ((t + i * 7L) % 60L);
-            int y0 = (int) (CY + R * 0.4f);
-            gg.fill((int) CX + dx, y0 + dy, (int) CX + dx + 2, y0 + dy + 4, 0xC08A0F12);
-        }
-        int pool = Math.min(110, (int) (bleed * 1.4f));
-        gg.fill((int) CX - pool, (int) (CY + R + 150), (int) CX + pool, (int) (CY + R + 155), 0xC06E0B0E);
-    }
-
     private void drawScalpel(GuiGraphics gg, float hx, float hy) {
-        if (!holding || mode == EyeCutModel.MODE_INSTALL) return;
+        if (!holding || install) return;
         gg.blit(SCALPEL, Math.round(hx), Math.round(hy) - SCALPEL_H / 2 + 4, SCALPEL_W, SCALPEL_H,
                 0f, 0f, SCALPEL_TEX_W, SCALPEL_TEX_H, SCALPEL_TEX_W, SCALPEL_TEX_H);
-    }
-
-    private void drawHud(GuiGraphics gg) {
-        int y = (int) (CY + R + 126);
-        String stageName = Component.translatable(keyPrefix() + "stage." + stage).getString();
-        gg.drawCenteredString(this.font, stageName + "   " + Math.round(EyeCutModel.total(shown, mode) * 100f) + "%",
-                (int) CX, y, 0xFFE8E0D0);
-
-        if (view != null) {
-            String line = CutClient.vitals(view);
-            gg.drawCenteredString(this.font, line, (int) CX, y + 14, 0xFFE08080);
-        }
-
-        String hint = stopped
-                ? Component.translatable("doomedbgfix.cut.hint.paused").getString()
-                : Component.translatable(keyPrefix() + "hint." + stage).getString();
-        gg.drawCenteredString(this.font, hint, (int) CX, 636, 0xFFFFE0A0);
-        gg.drawCenteredString(this.font, Component.translatable("doomedbgfix.cut.hint.esc").getString(),
-                (int) CX, 652, 0xFFB0B0B0);
     }
 
     private static int lerp(int from, int to, float k) {

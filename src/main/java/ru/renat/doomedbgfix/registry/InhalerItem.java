@@ -95,6 +95,21 @@ public final class InhalerItem extends Item {
     }
 
     @Override
+    public boolean isBarVisible(ItemStack stack) {
+        return !contents(stack).isEmpty();
+    }
+
+    @Override
+    public int getBarWidth(ItemStack stack) {
+        return Math.round(13.0f * Math.min(CAPACITY, contents(stack).getAmount()) / CAPACITY);
+    }
+
+    @Override
+    public int getBarColor(ItemStack stack) {
+        return 0x6FC3E8;
+    }
+
+    @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         FluidStack f = contents(stack);
         if (f.isEmpty()) {
