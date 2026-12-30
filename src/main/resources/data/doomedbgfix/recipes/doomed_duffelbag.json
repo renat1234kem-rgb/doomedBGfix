@@ -1,18 +1,18 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "ABA",
-    "BCB"
+    "LBL",
+    "CCC"
   ],
   "key": {
-    "A": {
-      "item": "minecraft:white_wool"
-    },
-    "B": {
+    "L": {
       "item": "minecraft:leather"
     },
+    "B": {
+      "item": "doomedbgfix:buckle"
+    },
     "C": {
-      "item": "minecraft:chest"
+      "item": "doomedbgfix:waxed_canvas"
     }
   },
   "result": {

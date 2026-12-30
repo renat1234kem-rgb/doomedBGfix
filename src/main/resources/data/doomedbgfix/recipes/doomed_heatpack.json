@@ -1,18 +1,22 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "ABA",
-    "ACA"
+    "PFP",
+    "FSF",
+    "PCP"
   ],
   "key": {
-    "A": {
+    "P": {
       "item": "minecraft:paper"
     },
-    "B": {
-      "item": "doomedmatu:electrolyte_salts"
+    "F": {
+      "item": "doomedbgfix:iron_filings"
+    },
+    "S": {
+      "item": "doomedmatu:salt"
     },
     "C": {
-      "item": "minecraft:iron_nugget"
+      "item": "minecraft:charcoal"
     }
   },
   "result": {

@@ -1,25 +1,25 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "ABA",
-    "CDC",
-    "AEA"
+    "TGT",
+    "KRK",
+    " Y "
   ],
   "key": {
-    "A": {
-      "item": "minecraft:iron_ingot"
+    "T": {
+      "item": "doomedbgfix:rubber_tube"
     },
-    "B": {
+    "G": {
       "item": "minecraft:glass_pane"
     },
-    "C": {
-      "item": "minecraft:copper_ingot"
+    "K": {
+      "item": "doomedbgfix:scrubber"
     },
-    "D": {
-      "item": "doomedmatu:smallbattery"
+    "R": {
+      "item": "doomedbgfix:rubber"
     },
-    "E": {
-      "item": "doomedmatu:reagent_base"
+    "Y": {
+      "item": "doomedbgfix:gas_cylinder"
     }
   },
   "result": {

@@ -1,21 +1,19 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "ABA",
-    "CDC"
+    " W ",
+    "IKI",
+    "IKI"
   ],
   "key": {
-    "A": {
-      "item": "doomedmatu:smallbattery"
+    "W": {
+      "item": "doomedbgfix:copper_wire"
     },
-    "B": {
+    "I": {
       "item": "minecraft:iron_ingot"
     },
-    "C": {
-      "item": "minecraft:redstone_block"
-    },
-    "D": {
-      "item": "minecraft:copper_ingot"
+    "K": {
+      "item": "doomedbgfix:battery_core"
     }
   },
   "result": {

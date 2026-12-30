@@ -1,17 +1,21 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "ABC"
+    " S ",
+    "LFW"
   ],
   "key": {
-    "A": {
+    "S": {
+      "item": "doomedbgfix:strap"
+    },
+    "L": {
+      "item": "doomedbgfix:lens"
+    },
+    "F": {
       "item": "doomedmatu:flashlight"
     },
-    "B": {
-      "item": "minecraft:leather"
-    },
-    "C": {
-      "item": "minecraft:string"
+    "W": {
+      "item": "doomedbgfix:copper_wire"
     }
   },
   "result": {

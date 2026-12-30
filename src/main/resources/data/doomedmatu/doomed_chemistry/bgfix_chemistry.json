@@ -1845,6 +1845,73 @@
     "fume": 1.0,
     "flammable": true
    }
+  },
+  {
+   "machine": "SLAKING_VAT",
+   "input_items": [
+    {
+     "item": "doomedbgfix:circuit_blank"
+    },
+    {
+     "item": "doomedmatu:reagent_acid"
+    }
+   ],
+   "input_fluid": "minecraft:water",
+   "input_mb": 250,
+   "output_items": [
+    {
+     "item": "doomedbgfix:circuit_board"
+    }
+   ],
+   "fe": 1200,
+   "ticks": 200,
+   "hazards": {
+    "fume": 1.0,
+    "corrosive": 1
+   }
+  },
+  {
+   "machine": "DRYING_OVEN",
+   "input_items": [
+    {
+     "item": "doomedbgfix:capacitor_roll"
+    },
+    {
+     "item": "doomedmatu:rendered_fat"
+    }
+   ],
+   "output_items": [
+    {
+     "item": "doomedbgfix:capacitor"
+    }
+   ],
+   "fe": 1000,
+   "ticks": 300
+  },
+  {
+   "machine": "SLAKING_VAT",
+   "input_items": [
+    {
+     "item": "doomedmatu:quicklime"
+    },
+    {
+     "item": "doomedmatu:reagent_base"
+    }
+   ],
+   "input_fluid": "minecraft:water",
+   "input_mb": 250,
+   "output_items": [
+    {
+     "item": "doomedbgfix:soda_lime",
+     "count": 2
+    }
+   ],
+   "fe": 800,
+   "ticks": 160,
+   "hazards": {
+    "fume": 1.0,
+    "corrosive": 1
+   }
   }
  ]
 }

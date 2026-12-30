@@ -1,17 +1,18 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "ABC"
+    "SSS",
+    "LFL"
   ],
   "key": {
-    "A": {
-      "item": "minecraft:torch"
-    },
-    "B": {
+    "S": {
       "item": "minecraft:string"
     },
-    "C": {
+    "L": {
       "item": "minecraft:leather"
+    },
+    "F": {
+      "item": "doomedbgfix:fat_lamp"
     }
   },
   "result": {

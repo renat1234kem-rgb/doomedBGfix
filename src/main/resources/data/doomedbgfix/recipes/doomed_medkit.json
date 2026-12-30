@@ -1,25 +1,22 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "A A",
-    "BCD",
-    "AEA"
+    "CBC",
+    "CRC",
+    "III"
   ],
   "key": {
-    "A": {
-      "item": "minecraft:iron_ingot"
+    "C": {
+      "item": "doomedbgfix:waxed_canvas"
     },
     "B": {
-      "item": "minecraft:string"
+      "item": "doomedbgfix:buckle"
     },
-    "C": {
-      "item": "minecraft:chest"
+    "R": {
+      "item": "minecraft:red_dye"
     },
-    "D": {
-      "item": "minecraft:paper"
-    },
-    "E": {
-      "item": "minecraft:shears"
+    "I": {
+      "item": "minecraft:iron_ingot"
     }
   },
   "result": {

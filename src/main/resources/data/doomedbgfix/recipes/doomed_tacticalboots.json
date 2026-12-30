@@ -1,8 +1,9 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
+    "A A",
     "ABA",
-    "ABA"
+    "R R"
   ],
   "key": {
     "A": {
@@ -10,6 +11,9 @@
     },
     "B": {
       "item": "minecraft:iron_ingot"
+    },
+    "R": {
+      "item": "doomedbgfix:rubber"
     }
   },
   "result": {

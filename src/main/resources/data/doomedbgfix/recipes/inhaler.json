@@ -3,7 +3,7 @@
   "pattern": [
     " NN",
     "NGN",
-    "NN "
+    "RN "
   ],
   "key": {
     "N": {
@@ -11,6 +11,9 @@
     },
     "G": {
       "item": "minecraft:gold_nugget"
+    },
+    "R": {
+      "item": "doomedbgfix:rubber"
     }
   },
   "result": {

@@ -1,27 +1,9 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "ingredients": [
-    {
-      "item": "doomedmatu:reagent_solvent"
-    },
-    {
-      "type": "forge:nbt",
-      "item": "minecraft:potion",
-      "nbt": {
-        "Potion": "minecraft:water"
-      }
-    },
-    {
-      "item": "minecraft:sweet_berries"
-    },
-    {
-      "item": "minecraft:sweet_berries"
-    },
-    {
-      "item": "minecraft:sugar"
-    }
-  ],
-  "result": {
-    "item": "doomedmatu:alcohol"
-  }
+  "type": "minecraft:campfire_cooking",
+  "ingredient": {
+    "item": "doomedbgfix:mash_bottle"
+  },
+  "result": "doomedmatu:alcohol",
+  "experience": 0.1,
+  "cookingtime": 600
 }

@@ -12,7 +12,13 @@
       "item": "doomedmatu:salt"
     },
     {
-      "item": "minecraft:bone_meal"
+      "item": "doomedmatu:salt"
+    },
+    {
+      "item": "doomedbgfix:copper_wire"
+    },
+    {
+      "item": "minecraft:redstone"
     }
   ],
   "result": {

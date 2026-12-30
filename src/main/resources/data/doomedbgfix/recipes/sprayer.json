@@ -1,19 +1,19 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    " L ",
-    "NP ",
+    " IN",
+    " T ",
     " B "
   ],
   "key": {
-    "L": {
-      "item": "minecraft:lapis_lazuli"
+    "I": {
+      "item": "minecraft:iron_ingot"
     },
     "N": {
       "item": "minecraft:iron_nugget"
     },
-    "P": {
-      "item": "minecraft:glass_pane"
+    "T": {
+      "item": "doomedbgfix:rubber_tube"
     },
     "B": {
       "item": "minecraft:glass_bottle"

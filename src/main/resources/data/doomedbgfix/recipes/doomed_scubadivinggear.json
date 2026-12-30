@@ -1,25 +1,22 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "ABA",
-    "CDC",
-    "EEE"
+    "SRS",
+    "YTY",
+    "YTY"
   ],
   "key": {
-    "A": {
-      "item": "minecraft:leather"
+    "S": {
+      "item": "doomedbgfix:strap"
     },
-    "B": {
+    "R": {
       "item": "doomedmatu:rebreather"
     },
-    "C": {
-      "item": "minecraft:iron_block"
+    "Y": {
+      "item": "doomedbgfix:gas_cylinder"
     },
-    "D": {
-      "item": "minecraft:chest"
-    },
-    "E": {
-      "item": "minecraft:copper_ingot"
+    "T": {
+      "item": "doomedbgfix:rubber_tube"
     }
   },
   "result": {

@@ -1,13 +1,13 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    " P ",
+    " L ",
     "IRI",
     " B "
   ],
   "key": {
-    "P": {
-      "item": "minecraft:glass_pane"
+    "L": {
+      "item": "doomedbgfix:lens"
     },
     "I": {
       "item": "minecraft:iron_ingot"

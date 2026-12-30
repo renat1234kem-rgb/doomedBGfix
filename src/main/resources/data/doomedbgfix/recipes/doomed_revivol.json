@@ -5,13 +5,16 @@
       "item": "minecraft:glass_bottle"
     },
     {
+      "item": "doomedbgfix:smelling_salt"
+    },
+    {
+      "item": "doomedbgfix:smelling_salt"
+    },
+    {
       "item": "doomedmatu:reagent_base"
     },
     {
-      "item": "doomedmatu:reagent_acetyl"
-    },
-    {
-      "item": "doomedmatu:mineral_supplement"
+      "item": "minecraft:string"
     }
   ],
   "result": {

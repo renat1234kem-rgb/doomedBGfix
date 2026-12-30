@@ -1,17 +1,18 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "ABC",
-    "AC "
+    " C ",
+    "NKN",
+    " N "
   ],
   "key": {
-    "A": {
+    "C": {
       "item": "minecraft:copper_ingot"
     },
-    "B": {
-      "item": "minecraft:redstone"
+    "K": {
+      "item": "doomedbgfix:battery_core"
     },
-    "C": {
+    "N": {
       "item": "minecraft:iron_nugget"
     }
   },

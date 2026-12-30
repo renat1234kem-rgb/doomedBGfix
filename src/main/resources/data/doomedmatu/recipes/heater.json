@@ -2,8 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "pattern": [
     "ABA",
-    "BCB",
-    "ABA"
+    "BKB",
+    "AMA"
   ],
   "key": {
     "A": {
@@ -12,7 +12,10 @@
     "B": {
       "item": "minecraft:redstone"
     },
-    "C": {
+    "K": {
+      "item": "doomedbgfix:coil"
+    },
+    "M": {
       "item": "minecraft:magma_block"
     }
   },

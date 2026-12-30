@@ -1,25 +1,25 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "ABA",
-    "CDC",
-    "AEA"
+    "P P",
+    "CBC",
+    "IKI"
   ],
   "key": {
-    "A": {
-      "item": "minecraft:iron_ingot"
-    },
-    "B": {
-      "item": "minecraft:copper_ingot"
+    "P": {
+      "item": "doomedbgfix:paddle"
     },
     "C": {
-      "item": "minecraft:gold_ingot"
+      "item": "doomedbgfix:capacitor"
     },
-    "D": {
-      "item": "minecraft:redstone_block"
+    "B": {
+      "item": "doomedmatu:mediumbattery"
     },
-    "E": {
-      "item": "minecraft:lever"
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "K": {
+      "item": "doomedbgfix:coil"
     }
   },
   "result": {

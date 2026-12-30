@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "pattern": [
     "ABA",
-    "C C"
+    "R R"
   ],
   "key": {
     "A": {
@@ -11,8 +11,8 @@
     "B": {
       "item": "minecraft:string"
     },
-    "C": {
-      "item": "minecraft:leather"
+    "R": {
+      "item": "doomedbgfix:rubber"
     }
   },
   "result": {

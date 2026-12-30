@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "doomedmatu:adhesivebandage"
+    },
+    [
+      {
+        "item": "doomedmatu:aloe_gel"
+      },
+      {
+        "item": "minecraft:slime_ball"
+      }
+    ],
+    {
+      "item": "doomedmatu:salt"
+    },
+    {
+      "item": "doomedbgfix:copper_wire"
+    }
+  ],
+  "result": {
+    "item": "doomedbgfix:electrode_pad",
+    "count": 2
+  }
+}

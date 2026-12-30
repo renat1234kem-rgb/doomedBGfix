@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "doomedbgfix:rubber"
+  },
+  "result": "doomedbgfix:rubber_tube",
+  "count": 2
+}

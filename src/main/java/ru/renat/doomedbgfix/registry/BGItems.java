@@ -37,6 +37,18 @@ public final class BGItems {
     public static final RegistryObject<Item> INHALER = chem("inhaler", InhalerItem::new);
     public static final RegistryObject<Item> RINGER_BAG = chem("ringer_bag", RingerBagItem::new);
 
+    static {
+        for (String name : new String[] {
+                "copper_wire", "lens_blank", "lens", "carbon_filament", "light_bulb",
+                "battery_paste", "battery_core", "fat_lamp", "raw_rubber", "rubber",
+                "rubber_tube", "buckle", "strap", "waxed_canvas", "coil",
+                "motor", "circuit_blank", "circuit_board", "capacitor_roll", "capacitor",
+                "paddle", "electrode_pad", "iron_filings", "soda_lime", "scrubber",
+                "gas_cylinder", "bone_cement", "smelling_salt", "mash_bottle"}) {
+            chem(name, () -> new Item(new Item.Properties()));
+        }
+    }
+
     public static final RegistryObject<Item> EYE_IMPLANT = ITEMS.register("eye_implant",
             () -> new EyeImplantItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> EMPTY_EYE_IMPLANT = ITEMS.register("empty_eye_implant",

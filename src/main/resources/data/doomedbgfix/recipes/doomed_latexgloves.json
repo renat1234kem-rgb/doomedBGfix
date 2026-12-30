@@ -1,16 +1,13 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    "ABA"
-  ],
-  "key": {
-    "A": {
-      "item": "minecraft:slime_ball"
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "doomedbgfix:rubber"
     },
-    "B": {
-      "item": "minecraft:string"
+    {
+      "item": "doomedbgfix:rubber"
     }
-  },
+  ],
   "result": {
     "item": "doomedmatu:latexgloves"
   }

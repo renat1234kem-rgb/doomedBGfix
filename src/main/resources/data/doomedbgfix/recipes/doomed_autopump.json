@@ -1,28 +1,28 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "ABA",
-    "CDC",
-    "EFE"
+    "TBT",
+    "MCP",
+    "S S"
   ],
   "key": {
-    "A": {
-      "item": "minecraft:comparator"
+    "T": {
+      "item": "doomedbgfix:rubber_tube"
     },
     "B": {
       "item": "doomedmatu:mediumbattery"
     },
-    "C": {
-      "item": "minecraft:gold_ingot"
+    "M": {
+      "item": "doomedbgfix:motor"
     },
-    "D": {
+    "C": {
+      "item": "doomedbgfix:circuit_board"
+    },
+    "P": {
       "item": "minecraft:piston"
     },
-    "E": {
-      "item": "minecraft:leather"
-    },
-    "F": {
-      "item": "minecraft:iron_ingot"
+    "S": {
+      "item": "doomedbgfix:strap"
     }
   },
   "result": {

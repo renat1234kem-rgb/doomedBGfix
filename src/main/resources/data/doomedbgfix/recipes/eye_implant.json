@@ -1,20 +1,31 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "gdg",
+    "dLd",
     "cSc",
-    "rer"
+    "rPr"
   ],
   "key": {
-    "g": { "item": "minecraft:gold_ingot" },
-    "d": { "item": "minecraft:diamond" },
-    "c": { "item": "doomedmatu:overclock_chip" },
-    "S": { "item": "doomedbgfix:empty_eye_implant" },
-    "r": { "item": "minecraft:redstone_block" },
-    "e": { "item": "minecraft:ender_eye" }
+    "d": {
+      "item": "minecraft:diamond"
+    },
+    "L": {
+      "item": "doomedbgfix:lens"
+    },
+    "c": {
+      "item": "doomedmatu:overclock_chip"
+    },
+    "S": {
+      "item": "doomedbgfix:empty_eye_implant"
+    },
+    "r": {
+      "item": "minecraft:redstone_block"
+    },
+    "P": {
+      "item": "doomedbgfix:circuit_board"
+    }
   },
   "result": {
-    "item": "doomedbgfix:eye_implant",
-    "count": 1
+    "item": "doomedbgfix:eye_implant"
   }
 }

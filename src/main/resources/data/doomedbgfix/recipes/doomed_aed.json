@@ -1,25 +1,34 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "ABA",
-    "ACA",
-    "DED"
+    "ENE",
+    "CPK",
+    "GBI"
   ],
   "key": {
-    "A": {
-      "item": "minecraft:iron_ingot"
+    "E": {
+      "item": "doomedbgfix:electrode_pad"
     },
-    "B": {
-      "item": "minecraft:copper_ingot"
+    "N": {
+      "item": "minecraft:note_block"
     },
     "C": {
-      "item": "minecraft:diamond"
+      "item": "doomedbgfix:capacitor"
     },
-    "D": {
-      "item": "minecraft:gold_ingot"
+    "P": {
+      "item": "doomedbgfix:circuit_board"
     },
-    "E": {
-      "item": "minecraft:redstone_block"
+    "K": {
+      "item": "doomedbgfix:coil"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "B": {
+      "item": "doomedmatu:mediumbattery"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
     }
   },
   "result": {

@@ -1,22 +1,25 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    " A ",
-    "BCB",
-    " D "
+    " L ",
+    "NBN",
+    "ICI"
   ],
   "key": {
-    "A": {
-      "item": "minecraft:glass_pane"
+    "L": {
+      "item": "doomedbgfix:lens"
+    },
+    "N": {
+      "item": "minecraft:iron_nugget"
     },
     "B": {
+      "item": "doomedbgfix:light_bulb"
+    },
+    "I": {
       "item": "minecraft:iron_ingot"
     },
     "C": {
       "item": "doomedmatu:smallbattery"
-    },
-    "D": {
-      "item": "minecraft:copper_ingot"
     }
   },
   "result": {

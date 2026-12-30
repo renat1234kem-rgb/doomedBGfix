@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "I",
+    "R",
+    "W"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "R": {
+      "item": "doomedbgfix:rubber"
+    },
+    "W": {
+      "item": "doomedbgfix:copper_wire"
+    }
+  },
+  "result": {
+    "item": "doomedbgfix:paddle"
+  }
+}

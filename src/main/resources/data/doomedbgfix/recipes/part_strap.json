@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "doomedbgfix:rubber"
+    },
+    {
+      "item": "minecraft:string"
+    },
+    {
+      "item": "doomedbgfix:buckle"
+    }
+  ],
+  "result": {
+    "item": "doomedbgfix:strap"
+  }
+}

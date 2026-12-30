@@ -1,19 +1,25 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "ABA",
-    " C ",
-    " A "
+    "QKX",
+    "IBQ",
+    "I  "
   ],
   "key": {
-    "A": {
+    "Q": {
+      "item": "minecraft:quartz"
+    },
+    "K": {
+      "item": "doomedbgfix:coil"
+    },
+    "X": {
+      "item": "doomedbgfix:bone_cement"
+    },
+    "I": {
       "item": "minecraft:iron_ingot"
     },
     "B": {
-      "item": "doomedmatu:reagent_acetyl"
-    },
-    "C": {
-      "item": "minecraft:bone"
+      "item": "doomedmatu:smallbattery"
     }
   },
   "result": {
